@@ -1,0 +1,16 @@
+{
+  "name": "mengxin-weibo-backend",
+  "version": "1.0.0",
+  "description": "高级网页设计I 三级项目 - 移动端微博复刻后端服务（孟欣 24002120321）",
+  "main": "server.js",
+  "scripts": {
+    "init": "node init-db.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mysql2": "^3.11.0"
+  }
+}
