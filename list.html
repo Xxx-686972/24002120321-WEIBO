@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!--
+  作者：孟欣
+  学号：24002120321
+  建立时间：2026-12-04
+  使用大模型：GLM-5.3-FlashX
+  功能名称：微博移动端复刻 - 分类列表页（分类胶囊筛选 + 关键词列表接口 + 分页加载）
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>微博 · 分类浏览</title>
+    <script src="./fonts/iconfont.js"></script>
+    <script src="./js/iconfont-extra.js"></script>
+    <link rel="stylesheet" href="./css/mengxin.css">
+    <link rel="stylesheet" href="./css/mengxin-extra.css">
+</head>
+<body class="mengxin_page-feed">
+
+    <!-- 子页顶部栏 -->
+    <header class="mengxin_sub-top">
+        <span class="mengxin_sub-back" onclick="history.length>1?history.back():location.href='index.html'">‹</span>
+        <span class="mengxin_sub-title">分类浏览</span>
+        <span class="mengxin_sub-right"></span>
+    </header>
+
+    <!-- 分类胶囊栏 -->
+    <nav class="mengxin_cat-bar" id="mengxin_catBar"></nav>
+
+    <!-- 帖子列表（接口渲染） -->
+    <main class="mengxin_feed" id="mengxin_feed"></main>
+    <div class="mengxin_load-more" id="mengxin_loadTip">正在加载…</div>
+
+    <script src="./js/mengxin-common.js"></script>
+    <script>mengxin_bottomNav('');</script>
+    <script>
+        var mengxin_cats = ['全部', '热点', '科技', '娱乐', '体育', '财经'];
+        var mengxin_cat = '全部';
+        var mengxin_page = 0;
+        var mengxin_loading = false;
+        var mengxin_finished = false;
+
+        /**
+         * 主要功能：渲染分类胶囊并绑定点击筛选事件，支持从 URL ?cat= 参数进入指定分类
+         */
+        function mengxin_renderCats() {
+            var urlCat = new URLSearchParams(location.search).get('cat');
+            if (urlCat && mengxin_cats.indexOf(urlCat) > -1) mengxin_cat = urlCat;
+            var bar = document.getElementById('mengxin_catBar');
+            bar.innerHTML = mengxin_cats.map(function (c) {
+                return '<span class="mengxin_cat-pill' + (c === mengxin_cat ? ' mengxin_active' : '') +
+                    '" onclick="mengxin_pickCat(\'' + c + '\')">' + c + '</span>';
+            }).join('');
+        }
+
+        /**
+         * 主要功能：切换分类后重置分页并重新加载列表
+         */
+        function mengxin_pickCat(cat) {
+            if (cat === mengxin_cat) return;
+            mengxin_cat = cat;
+            mengxin_page = 0;
+            mengxin_finished = false;
+            document.getElementById('mengxin_feed').innerHTML = '';
+            mengxin_renderCats();
+            mengxin_loadPage();
+        }
+
+        /**
+         * 主要功能：按页加载分类列表接口并渲染
+         */
+        async function mengxin_loadPage() {
+            if (mengxin_loading || mengxin_finished) return;
+            mengxin_loading = true;
+            var tip = document.getElementById('mengxin_loadTip');
+            tip.innerHTML = '<i class="mengxin_spin"></i>正在加载…';
+            var url = '/api/post/list?page=' + (mengxin_page + 1) + '&pageSize=5';
+            if (mengxin_cat !== '全部') url += '&category=' + encodeURIComponent(mengxin_cat);
+            var json = await mengxin_api(url);
+            if (json.code === 0) {
+                mengxin_page++;
+                var feed = document.getElementById('mengxin_feed');
+                feed.insertAdjacentHTML('beforeend', json.data.list.map(mengxin_postCard).join(''));
+                if (json.data.list.length < json.data.pageSize) {
+                    mengxin_finished = true;
+                    tip.textContent = feed.children.length ? '— 共 ' + json.data.total + ' 条，没有更多了 —' : '该分类下暂无微博';
+                } else {
+                    tip.textContent = '上滑加载更多（共 ' + json.data.total + ' 条）';
+                }
+            } else {
+                tip.textContent = json.message;
+            }
+            mengxin_loading = false;
+        }
+
+        /**
+         * 主要功能：滚动接近底部时自动加载下一页
+         */
+        window.addEventListener('scroll', function () {
+            if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 300) {
+                mengxin_loadPage();
+            }
+        });
+
+        // 初始化
+        mengxin_renderCats();
+        mengxin_loadPage();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!--
+  作者：孟欣
+  学号：24002120321
+  建立时间：2026-12-04
+  使用大模型：GLM-5.3-FlashX
+  功能名称：微博移动端复刻 - 消息页（互动摘要接口：@我的/评论/赞 动态计数）
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>微博 · 消息</title>
+    <script src="./fonts/iconfont.js"></script>
+    <script src="./js/iconfont-extra.js"></script>
+    <link rel="stylesheet" href="./css/mengxin.css">
+    <link rel="stylesheet" href="./css/mengxin-extra.css">
+</head>
+<body class="mengxin_page-message">
+
+    <!-- 顶栏：发现群 | 动态 消息 | 清理 设置 -->
+    <header class="mengxin_msg-top">
+        <span class="mengxin_find-group">发现群</span>
+        <nav class="mengxin_msg-tabs">
+            <span class="mengxin_tab-item">动态<span class="mengxin_dot"></span></span>
+            <span class="mengxin_tab-item mengxin_active">消息<span class="mengxin_tab-badge" id="mengxin_msgBadge">25</span></span>
+        </nav>
+        <span class="mengxin_clean-btn mengxin_icon-btn">
+            <svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-clean-o"></use></svg>
+        </span>
+        <span class="mengxin_set-btn mengxin_icon-btn">
+            <svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-shezhi"></use></svg>
+        </span>
+    </header>
+
+    <!-- 消息列表 -->
+    <main class="mengxin_msg-list">
+
+        <!-- 三个互动入口（计数来自接口） -->
+        <div class="mengxin_msg-item" onclick="mengxin_entryTip('at')">
+            <div class="mengxin_msg-ava"><div class="mengxin_round-icon mengxin_ic-at"><svg class="mengxin_icon mengxin_icon-o" style="stroke-width:2" aria-hidden="true"><use xlink:href="#icon-at-o"></use></svg></div></div>
+            <div class="mengxin_msg-main"><h4>@我的<span class="mengxin_msg-count" id="mengxin_atCount">0</span></h4></div>
+            <span class="mengxin_msg-arrow">›</span>
+        </div>
+        <div class="mengxin_msg-item" onclick="mengxin_entryTip('comment')">
+            <div class="mengxin_msg-ava"><div class="mengxin_round-icon mengxin_ic-comment"><svg class="mengxin_icon mengxin_icon-o" style="stroke-width:2" aria-hidden="true"><use xlink:href="#icon-comment-o"></use></svg></div></div>
+            <div class="mengxin_msg-main"><h4>评论<span class="mengxin_msg-count" id="mengxin_cmtCount">0</span></h4></div>
+            <span class="mengxin_msg-arrow">›</span>
+        </div>
+        <div class="mengxin_msg-item" onclick="mengxin_entryTip('like')">
+            <div class="mengxin_msg-ava"><div class="mengxin_round-icon mengxin_ic-like"><svg class="mengxin_icon" aria-hidden="true"><use xlink:href="#icon-dianzan1"></use></svg></div></div>
+            <div class="mengxin_msg-main"><h4>赞<span class="mengxin_msg-count" id="mengxin_likeCount">0</span></h4></div>
+            <span class="mengxin_msg-arrow">›</span>
+        </div>
+
+        <!-- AI 客服入口（LLM 多轮对话 + 知识库问答） -->
+        <div class="mengxin_msg-item" onclick="location.href='kefu.html'">
+            <div class="mengxin_msg-ava"><div class="mengxin_round-icon mengxin_ic-kefu"><svg class="mengxin_icon mengxin_icon-o" style="stroke-width:2" aria-hidden="true"><use xlink:href="#icon-kefu-o"></use></svg></div></div>
+            <div class="mengxin_msg-main"><h4>客服小助手</h4><p>AI 智能答疑：会员价格、社区规则在线问</p></div>
+            <span class="mengxin_msg-arrow">›</span>
+        </div>
+
+        <!-- 账号消息 -->
+        <div class="mengxin_msg-item">
+            <div class="mengxin_msg-ava"><img src="./images/sinanews.png" alt="新浪新闻头像"></div>
+            <div class="mengxin_msg-main">
+                <h4>新浪新闻</h4>
+                <p>2027国考今起报名，注意事项一文速览</p>
+            </div>
+            <div class="mengxin_msg-side"><span class="mengxin_time">09:19</span><span class="mengxin_num">13</span></div>
+        </div>
+        <div class="mengxin_msg-item">
+            <div class="mengxin_msg-ava"><div class="mengxin_round-icon mengxin_ic-doc" style="background:linear-gradient(180deg,#ffc23a,#ff9d1f)"><b style="font-size:20px">简</b></div></div>
+            <div class="mengxin_msg-main">
+                <h4>热搜简报</h4>
+                <p>微博热搜：红旗短剧千万别下载</p>
+            </div>
+            <div class="mengxin_msg-side"><span class="mengxin_time">08:52</span><span class="mengxin_num">5</span></div>
+        </div>
+        <div class="mengxin_msg-item">
+            <div class="mengxin_msg-ava"><div class="mengxin_round-icon mengxin_ic-service"><svg class="mengxin_icon mengxin_icon-o" style="stroke-width:2" aria-hidden="true"><use xlink:href="#icon-note-o"></use></svg></div></div>
+            <div class="mengxin_msg-main">
+                <h4>服务通知</h4>
+                <p>超话社区:【签到提醒】</p>
+            </div>
+            <div class="mengxin_msg-side"><span class="mengxin_time">昨天</span><span class="mengxin_num">4</span></div>
+        </div>
+        <div class="mengxin_msg-item">
+            <div class="mengxin_msg-ava"><div class="mengxin_round-icon mengxin_ic-activity">
+                <svg class="mengxin_icon mengxin_icon-o" style="stroke-width:2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 21V4"/><path d="M6 4h11l-2.5 3.5L17 11H6"/>
+                </svg>
+            </div></div>
+            <div class="mengxin_msg-main">
+                <h4>活动通知</h4>
+                <p>微博会员: VIP身份即将过期 立即续享</p>
+            </div>
+            <div class="mengxin_msg-side"><span class="mengxin_time">昨天</span><span class="mengxin_num">2</span></div>
+        </div>
+        <div class="mengxin_msg-item">
+            <div class="mengxin_msg-ava"><div class="mengxin_round-icon mengxin_ic-wallet"><svg class="mengxin_icon mengxin_icon-o" style="stroke-width:2" aria-hidden="true"><use xlink:href="#icon-wallet-o"></use></svg></div></div>
+            <div class="mengxin_msg-main">
+                <h4>钱包通知</h4>
+                <p>微博任务:余额清零提醒</p>
+            </div>
+            <div class="mengxin_msg-side"><span class="mengxin_time">昨天</span><span class="mengxin_num">1</span></div>
+        </div>
+        <div class="mengxin_msg-item">
+            <div class="mengxin_msg-ava"><div class="mengxin_round-icon mengxin_ic-group"><svg class="mengxin_icon mengxin_icon-o" style="stroke-width:2" aria-hidden="true"><use xlink:href="#icon-wodeguanzhu"></use></svg></div></div>
+            <div class="mengxin_msg-main">
+                <h4>群推荐</h4>
+                <p>加入感兴趣的粉丝群，开启热聊模式</p>
+            </div>
+            <div class="mengxin_msg-side"><span class="mengxin_time">10-8</span></div>
+        </div>
+        <div class="mengxin_msg-item">
+            <div class="mengxin_msg-ava"><div class="mengxin_round-icon mengxin_ic-system">
+                <svg class="mengxin_icon mengxin_icon-o" style="stroke-width:2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/>
+                    <path d="M10.3 20a2 2 0 0 0 3.4 0"/>
+                </svg>
+            </div></div>
+            <div class="mengxin_msg-main">
+                <h4>系统通知</h4>
+                <p>微博视频: 您的创作者权益已到账…</p>
+            </div>
+            <div class="mengxin_msg-side"><span class="mengxin_time">9-18</span></div>
+        </div>
+
+    </main>
+
+    <script src="./js/mengxin-common.js"></script>
+    <script>mengxin_bottomNav('message');</script>
+    <script>
+        var mengxin_summary = null;
+
+        /**
+         * 主要功能：加载互动摘要接口（需登录），把@我的/评论/赞的计数填充到入口与角标
+         */
+        async function mengxin_init() {
+            if (!mengxin_getToken()) return;   // 未登录保持默认展示
+            var json = await mengxin_api('/api/user/message');
+            if (json.code !== 0) return;
+            mengxin_summary = json.data;
+            document.getElementById('mengxin_atCount').textContent = json.data.atCount;
+            document.getElementById('mengxin_cmtCount').textContent = json.data.commentCount;
+            document.getElementById('mengxin_likeCount').textContent = json.data.likeCount;
+            var total = json.data.atCount + json.data.commentCount + json.data.likeCount;
+            document.getElementById('mengxin_msgBadge').textContent = total > 99 ? '99+' : total;
+        }
+
+        /**
+         * 主要功能：互动入口点击提示（未登录引导去登录，已登录播报数量）
+         */
+        function mengxin_entryTip(type) {
+            if (!mengxin_summary) {
+                mengxin_toast('登录后查看互动消息');
+                setTimeout(function () { location.href = 'login.html?from=/message.html'; }, 900);
+                return;
+            }
+            if (type === 'at') mengxin_toast('暂无新的@提醒');
+            if (type === 'comment') mengxin_toast('收到 ' + mengxin_summary.commentCount + ' 条评论');
+            if (type === 'like') mengxin_toast('你的微博共获 ' + mengxin_summary.likeCount + ' 个赞');
+        }
+
+        // 初始化
+        mengxin_init();
+    </script>
+
+</body>
+</html>

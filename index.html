@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!--
+  作者：孟欣
+  学号：24002120321
+  建立时间：2026-12-04
+  使用大模型：GLM-5.3-FlashX
+  功能名称：微博移动端复刻 - 首页（接口驱动推荐流：分类Tab、滚动分页加载、点赞动画、返回顶部）
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>微博 · 推荐</title>
+    <!-- iconfont 图标库（本地 Symbol 引用方式） -->
+    <script src="./fonts/iconfont.js"></script>
+    <script src="./js/iconfont-extra.js"></script>
+    <link rel="stylesheet" href="./css/mengxin.css">
+    <link rel="stylesheet" href="./css/mengxin-extra.css">
+</head>
+<body class="mengxin_page-feed">
+
+    <!-- 顶部标签栏：超话 | 推荐 关注 | 红包 + 发布 -->
+    <header class="mengxin_top-nav">
+        <span class="mengxin_top-huahua">超话</span>
+        <nav class="mengxin_top-tabs">
+            <span class="mengxin_tab-item mengxin_active" onclick="mengxin_changeTab(this,'all')">推荐</span>
+            <span class="mengxin_tab-item" onclick="mengxin_changeTab(this,'follow')">关注</span>
+        </nav>
+        <div class="mengxin_top-actions">
+            <button class="mengxin_icon-btn mengxin_redbag-btn" type="button" title="红包">
+                <svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-redbag-o"></use></svg>
+            </button>
+            <button class="mengxin_plus-btn" type="button" title="发微博" onclick="mengxin_toast('请到后台管理发布微博')">
+                <svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-plus-o"></use></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 微博信息流（接口渲染） -->
+    <main class="mengxin_feed" id="mengxin_feed"></main>
+
+    <!-- 加载状态提示 -->
+    <div class="mengxin_load-more" id="mengxin_loadTip">正在加载…</div>
+
+    <!-- 返回顶部按钮 -->
+    <div class="mengxin_top-btn" id="mengxin_topBtn" onclick="mengxin_scrollTop()">↑</div>
+
+    <!-- 底部导航（公共脚本先加载） -->
+    <script src="./js/mengxin-common.js"></script>
+    <script>mengxin_bottomNav('index');</script>
+    <script>
+        var mengxin_scope = 'all';   // 当前Tab：all 推荐 / follow 关注
+        var mengxin_page = 0;        // 已加载页码
+        var mengxin_loading = false; // 防重复加载标记
+        var mengxin_finished = false;// 是否已加载全部
+
+        /**
+         * 主要功能：顶部Tab切换（推荐/关注），关注Tab需要登录后才能查看
+         */
+        function mengxin_changeTab(el, scope) {
+            if (scope === 'follow' && !mengxin_getToken()) {
+                mengxin_toast('查看关注内容请先登录');
+                setTimeout(function () {
+                    location.href = 'login.html?from=' + encodeURIComponent('/index.html');
+                }, 900);
+                return;
+            }
+            var tabs = el.parentNode.querySelectorAll('.mengxin_tab-item');
+            for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('mengxin_active');
+            el.classList.add('mengxin_active');
+            mengxin_scope = scope;
+            mengxin_page = 0;
+            mengxin_finished = false;
+            document.getElementById('mengxin_feed').innerHTML = '';
+            mengxin_loadPage();
+        }
+
+        /**
+         * 主要功能：按页加载微博列表接口并渲染帖子卡片，全部加载完后显示提示
+         */
+        async function mengxin_loadPage() {
+            if (mengxin_loading || mengxin_finished) return;
+            mengxin_loading = true;
+            var tip = document.getElementById('mengxin_loadTip');
+            tip.innerHTML = '<i class="mengxin_spin"></i>正在加载…';
+            var url = '/api/post/list?page=' + (mengxin_page + 1) + '&pageSize=5';
+            if (mengxin_scope === 'follow') url += '&scope=follow';
+            var json = await mengxin_api(url);
+            if (json.code === 0) {
+                mengxin_page++;
+                var feed = document.getElementById('mengxin_feed');
+                feed.insertAdjacentHTML('beforeend', json.data.list.map(mengxin_postCard).join(''));
+                if (json.data.list.length < json.data.pageSize) {
+                    mengxin_finished = true;
+                    tip.textContent = feed.children.length ? '— 没有更多了 —' : '暂无内容，快去发布第一条微博吧';
+                } else {
+                    tip.textContent = '上滑加载更多';
+                }
+            } else {
+                if (json.code === 401) { mengxin_clearAuth(); }
+                tip.textContent = json.message;
+            }
+            mengxin_loading = false;
+        }
+
+        /**
+         * 主要功能：滚动监听——接近底部时自动加载下一页，同时控制返回顶部按钮显隐
+         */
+        window.addEventListener('scroll', function () {
+            var btn = document.getElementById('mengxin_topBtn');
+            if (window.scrollY > 500) btn.classList.add('mengxin_top-btn-show');
+            else btn.classList.remove('mengxin_top-btn-show');
+            if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 300) {
+                mengxin_loadPage();
+            }
+        });
+
+        /**
+         * 主要功能：返回顶部（平滑滚动）
+         */
+        function mengxin_scrollTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 页面初始化：加载第一页
+        mengxin_loadPage();
+    </script>
+
+</body>
+</html>

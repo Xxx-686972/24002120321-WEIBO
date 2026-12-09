@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<!--
+  作者：孟欣
+  学号：24002120321
+  建立时间：2026-12-04
+  使用大模型：GLM-5.3-FlashX
+  功能名称：微博移动端复刻 - 微博详情页（详情接口 + AI摘要打字机 + Canvas飘心点赞 + 评论分页与发表）
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>微博 · 正文</title>
+    <script src="./fonts/iconfont.js"></script>
+    <script src="./js/iconfont-extra.js"></script>
+    <link rel="stylesheet" href="./css/mengxin.css">
+    <link rel="stylesheet" href="./css/mengxin-extra.css">
+</head>
+<body class="mengxin_page-feed">
+
+    <!-- 子页顶部栏 -->
+    <header class="mengxin_sub-top">
+        <span class="mengxin_sub-back" onclick="history.length>1?history.back():location.href='index.html'">‹</span>
+        <span class="mengxin_sub-title">微博正文</span>
+        <span class="mengxin_sub-right">热门</span>
+    </header>
+
+    <!-- 微博正文卡片（接口渲染） -->
+    <main id="mengxin_detailBox"></main>
+
+    <!-- AI 智能摘要卡片（大模型接口，打字机效果） -->
+    <div class="mengxin_ai-card">
+        <div class="mengxin_ai-head"><i>AI</i>智能摘要 <span style="color:#bb9977;font-weight:400">由大模型自动生成</span></div>
+        <div class="mengxin_ai-text" id="mengxin_aiText">点击下方按钮，AI 帮你 3 秒读懂这条微博</div>
+        <button class="mengxin_ai-btn" id="mengxin_aiBtn" type="button" onclick="mengxin_makeSummary()">生成 AI 摘要</button>
+    </div>
+
+    <!-- 评论区 -->
+    <div class="mengxin_cmt-title">全部评论（<span id="mengxin_cmtTotal">0</span>）</div>
+    <div id="mengxin_cmtList"></div>
+    <div class="mengxin_load-more" id="mengxin_cmtMore" style="display:none">
+        <span onclick="mengxin_loadComments()">加载更多评论</span>
+    </div>
+
+    <!-- 评论输入条 -->
+    <div class="mengxin_cmt-form">
+        <input class="mengxin_cmt-input" id="mengxin_cmtInput" type="text" maxlength="200" placeholder="友善评论，文明发言">
+        <button class="mengxin_cmt-send" type="button" onclick="mengxin_sendComment()">发送</button>
+    </div>
+
+    <!-- Canvas 飘心动画层 -->
+    <canvas class="mengxin_heart-canvas" id="mengxin_heartCanvas"></canvas>
+
+    <script src="./js/mengxin-common.js"></script>
+    <script>mengxin_bottomNav('');</script>
+    <script>
+        var mengxin_postId = 0;      // 当前微博id
+        var mengxin_post = null;     // 当前微博数据
+        var mengxin_cmtPage = 0;     // 评论已加载页码
+
+        /**
+         * 主要功能：页面初始化——解析 ?id= 参数并加载微博详情
+         */
+        async function mengxin_init() {
+            mengxin_postId = parseInt(new URLSearchParams(location.search).get('id'), 10) || 0;
+            if (!mengxin_postId) {
+                document.getElementById('mengxin_detailBox').innerHTML =
+                    '<div class="mengxin_cmt-empty">参数错误，请从首页进入</div>';
+                return;
+            }
+            var json = await mengxin_api('/api/post/detail?id=' + mengxin_postId);
+            if (json.code !== 0) {
+                document.getElementById('mengxin_detailBox').innerHTML =
+                    '<div class="mengxin_cmt-empty">' + mengxin_escape(json.message) + '</div>';
+                return;
+            }
+            mengxin_post = json.data;
+            document.title = '微博 · ' + mengxin_post.nickname + '的微博';
+            mengxin_renderDetail();
+            mengxin_loadComments();
+        }
+
+        /**
+         * 主要功能：渲染微博正文大卡片（双击配图触发飘心点赞）
+         */
+        function mengxin_renderDetail() {
+            var p = mengxin_post;
+            var imgHtml = p.image
+                ? '<div class="mengxin_post-video" style="width:76%" ondblclick="mengxin_doubleLike()"><img src="' + mengxin_escape(p.image) + '" alt="微博配图"></div>'
+                : '';
+            document.getElementById('mengxin_detailBox').innerHTML =
+                '<article class="mengxin_post">' +
+                    '<div class="mengxin_post-header">' +
+                        '<div class="mengxin_avatar-wrap">' +
+                            '<img class="mengxin_avatar" src="' + mengxin_escape(p.avatar) + '" alt="头像">' +
+                            '<span class="mengxin_v-badge">V</span>' +
+                        '</div>' +
+                        '<div class="mengxin_post-user">' +
+                            '<div class="mengxin_post-name">' + mengxin_escape(p.nickname) + ' <span class="mengxin_crown">👑</span></div>' +
+                            '<div class="mengxin_post-meta">' + mengxin_timeText(p.created_at) + ' 来自 微博网页版 · ' + mengxin_escape(p.category) + '</div>' +
+                        '</div>' +
+                        '<span class="mengxin_post-arrow">⌄</span>' +
+                    '</div>' +
+                    '<div class="mengxin_post-text">' + mengxin_topicHtml(p.content) + '</div>' +
+                    imgHtml +
+                    '<div class="mengxin_post-actions" style="height:48px">' +
+                        '<span class="mengxin_action">' +
+                            '<svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-zhuanfa1"></use></svg><span>' + p.reposts + '</span>' +
+                        '</span>' +
+                        '<span class="mengxin_action">' +
+                            '<svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-pinglun"></use></svg><span>' + p.comments + '</span>' +
+                        '</span>' +
+                        '<span class="mengxin_action mengxin_like-btn" id="mengxin_detailLike" onclick="mengxin_like(this,' + p.id + ');mengxin_spawnHearts(6)">' +
+                            '<svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-dianzan1"></use></svg><span>' + p.likes + '</span>' +
+                        '</span>' +
+                    '</div>' +
+                '</article>';
+        }
+
+        /**
+         * 主要功能：调用后端大模型接口生成微博摘要，并用打字机效果逐字显示
+         */
+        async function mengxin_makeSummary() {
+            if (!mengxin_getToken()) {
+                mengxin_toast('AI 摘要需登录后体验');
+                setTimeout(function () {
+                    location.href = 'login.html?from=' + encodeURIComponent(location.pathname + location.search);
+                }, 900);
+                return;
+            }
+            var btn = document.getElementById('mengxin_aiBtn');
+            var box = document.getElementById('mengxin_aiText');
+            btn.disabled = true;
+            btn.textContent = 'AI 正在思考…';
+            box.innerHTML = '<i class="mengxin_spin"></i> 大模型读取微博中…';
+            var json = await mengxin_api('/api/ai/summary', {
+                method: 'POST',
+                body: JSON.stringify({ postId: mengxin_postId })
+            });
+            btn.disabled = false;
+            btn.textContent = '重新生成摘要';
+            if (json.code !== 0) {
+                box.textContent = json.message;
+                return;
+            }
+            mengxin_typeText(box, json.data.summary);
+        }
+
+        /**
+         * 主要功能：打字机效果——按字符定时输出摘要文本，末尾带闪烁光标
+         */
+        function mengxin_typeText(box, text) {
+            var i = 0;
+            box.innerHTML = '';
+            var cursor = document.createElement('i');
+            cursor.className = 'mengxin_ai-cursor';
+            var timer = setInterval(function () {
+                if (i >= text.length) {
+                    clearInterval(timer);
+                    cursor.remove();
+                    return;
+                }
+                box.textContent = text.slice(0, ++i);
+                box.appendChild(cursor);
+            }, 45);
+        }
+
+        /**
+         * 主要功能：分页加载当前微博的评论列表
+         */
+        async function mengxin_loadComments() {
+            var more = document.getElementById('mengxin_cmtMore');
+            var json = await mengxin_api('/api/comment/list?postId=' + mengxin_postId + '&page=' + (mengxin_cmtPage + 1) + '&pageSize=5');
+            if (json.code !== 0) return;
+            mengxin_cmtPage++;
+            document.getElementById('mengxin_cmtTotal').textContent = json.data.total;
+            var html = json.data.list.map(function (c) {
+                return '<div class="mengxin_cmt-item">' +
+                    '<img src="' + mengxin_escape(c.avatar) + '" alt="头像">' +
+                    '<div class="mengxin_cmt-main">' +
+                        '<div class="mengxin_cmt-name">' + mengxin_escape(c.nickname) + '</div>' +
+                        '<div class="mengxin_cmt-content">' + mengxin_topicHtml(c.content) + '</div>' +
+                        '<div class="mengxin_cmt-time">' + mengxin_timeText(c.created_at) + '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+            var list = document.getElementById('mengxin_cmtList');
+            if (!list.children.length && !json.data.list.length) {
+                list.innerHTML = '<div class="mengxin_cmt-empty">还没有评论，来抢沙发吧～</div>';
+            } else {
+                list.insertAdjacentHTML('beforeend', html);
+            }
+            more.style.display = json.data.list.length < json.data.pageSize ? 'none' : 'block';
+        }
+
+        /**
+         * 主要功能：发表评论（需登录），成功后插入到评论列表顶部并更新计数
+         */
+        async function mengxin_sendComment() {
+            var input = document.getElementById('mengxin_cmtInput');
+            var content = input.value.trim();
+            if (!content) { mengxin_toast('评论内容不能为空'); return; }
+            if (!mengxin_getToken()) {
+                mengxin_toast('评论前请先登录');
+                setTimeout(function () {
+                    location.href = 'login.html?from=' + encodeURIComponent(location.pathname + location.search);
+                }, 900);
+                return;
+            }
+            var json = await mengxin_api('/api/comment/add', {
+                method: 'POST',
+                body: JSON.stringify({ postId: mengxin_postId, content: content })
+            });
+            if (json.code === 0) {
+                input.value = '';
+                var empty = document.querySelector('.mengxin_cmt-empty');
+                if (empty) empty.remove();
+                var c = json.data;
+                document.getElementById('mengxin_cmtList').insertAdjacentHTML('afterbegin',
+                    '<div class="mengxin_cmt-item">' +
+                        '<img src="' + mengxin_escape(c.avatar) + '" alt="头像">' +
+                        '<div class="mengxin_cmt-main">' +
+                            '<div class="mengxin_cmt-name">' + mengxin_escape(c.nickname) + '</div>' +
+                            '<div class="mengxin_cmt-content">' + mengxin_topicHtml(c.content) + '</div>' +
+                            '<div class="mengxin_cmt-time">刚刚</div>' +
+                        '</div>' +
+                    '</div>');
+                mengxin_toast('评论成功');
+            } else {
+                if (json.code === 401) mengxin_clearAuth();
+                mengxin_toast(json.message);
+            }
+        }
+
+        /**
+         * 主要功能：双击配图触发点赞 + 飘心动画
+         */
+        function mengxin_doubleLike() {
+            if (!mengxin_getToken()) {
+                mengxin_toast('点赞前请先登录');
+                return;
+            }
+            var likeBtn = document.getElementById('mengxin_detailLike');
+            mengxin_like(likeBtn, mengxin_postId);
+            mengxin_spawnHearts(12);
+        }
+
+        /**
+         * 主要功能：Canvas 飘心动画——在画布上生成上浮渐隐的心形粒子
+         */
+        function mengxin_spawnHearts(count) {
+            var canvas = document.getElementById('mengxin_heartCanvas');
+            var ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            var hearts = [];
+            for (var i = 0; i < count; i++) {
+                hearts.push({
+                    x: canvas.width / 2 + (Math.random() - 0.5) * 120,
+                    y: canvas.height - 180 + Math.random() * 40,
+                    size: 12 + Math.random() * 16,
+                    vy: 1.6 + Math.random() * 2.2,
+                    vx: (Math.random() - 0.5) * 1.6,
+                    alpha: 1,
+                    hue: 12 + Math.random() * 24
+                });
+            }
+            var frameCount = 0;
+
+            /**
+             * 主要功能：单帧绘制全部心形粒子（透明度衰减形成渐隐效果）
+             */
+            function mengxin_drawFrame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                var alive = false;
+                hearts.forEach(function (h) {
+                    if (h.alpha <= 0) return;
+                    alive = true;
+                    h.y -= h.vy;
+                    h.x += h.vx + Math.sin((h.y + frameCount) / 22) * 0.8;
+                    h.alpha -= 0.012;
+                    ctx.globalAlpha = Math.max(h.alpha, 0);
+                    ctx.fillStyle = 'hsl(' + h.hue + ',90%,58%)';
+                    ctx.beginPath();
+                    ctx.moveTo(h.x, h.y + h.size * 0.3);
+                    ctx.bezierCurveTo(h.x, h.y, h.x - h.size / 2, h.y - h.size * 0.4, h.x - h.size / 2, h.y + h.size * 0.05);
+                    ctx.bezierCurveTo(h.x - h.size / 2, h.y + h.size * 0.4, h.x, h.y + h.size * 0.55, h.x, h.y + h.size * 0.8);
+                    ctx.bezierCurveTo(h.x, h.y + h.size * 0.55, h.x + h.size / 2, h.y + h.size * 0.4, h.x + h.size / 2, h.y + h.size * 0.05);
+                    ctx.bezierCurveTo(h.x + h.size / 2, h.y - h.size * 0.4, h.x, h.y, h.x, h.y + h.size * 0.3);
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+                frameCount++;
+                if (alive) requestAnimationFrame(mengxin_drawFrame);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(mengxin_drawFrame);
+        }
+
+        // 初始化页面
+        mengxin_init();
+    </script>
+
+</body>
+</html>

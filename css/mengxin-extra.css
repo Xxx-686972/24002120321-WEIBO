@@ -1,0 +1,1079 @@
+/* ============================================================
+   作者：孟欣  学号：24002120321  建立时间：2026-12-04
+   功能名称：三级项目新增页面样式（分类列表/详情/登录注册/个人中心/搜索增强/PC后台）
+   说明：全部类名以 mengxin_ 开头，依赖 mengxin.css 基础变量
+   ============================================================ */
+
+/* ---------------- 1. 统一提示气泡 ---------------- */
+.mengxin_toast{
+    position:fixed;
+    left:50%;
+    top:18%;
+    z-index:9999;
+    max-width:70%;
+    padding:9px 18px;
+    border-radius:8px;
+    color:#fff;
+    background:rgba(0,0,0,.78);
+    font-size:14px;
+    text-align:center;
+    opacity:0;
+    transform:translate(-50%,-8px);
+    transition:opacity .25s,transform .25s;
+    pointer-events:none;
+}
+.mengxin_toast-show{
+    opacity:1;
+    transform:translate(-50%,0);
+}
+
+/* ---------------- 2. 返回顶部按钮 ---------------- */
+.mengxin_top-btn{
+    position:fixed;
+    right:16px;
+    bottom:76px;
+    z-index:98;
+    display:flex;
+    width:40px;
+    height:40px;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    background:#fff;
+    box-shadow:0 4px 14px rgba(0,0,0,.14);
+    color:#666;
+    font-size:18px;
+    opacity:0;
+    transform:translateY(10px);
+    transition:opacity .3s,transform .3s;
+    pointer-events:none;
+}
+.mengxin_top-btn-show{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+}
+
+/* ---------------- 3. 加载更多 / 没有更多 ---------------- */
+.mengxin_load-more{
+    padding:14px 0 18px;
+    color:var(--mengxin_muted);
+    font-size:13px;
+    text-align:center;
+}
+.mengxin_load-more .mengxin_spin{
+    display:inline-block;
+    width:14px;
+    height:14px;
+    margin-right:6px;
+    border:2px solid #ddd;
+    border-top-color:var(--mengxin_brand);
+    border-radius:50%;
+    vertical-align:-2px;
+    animation:mengxin_spin 0.8s linear infinite;
+}
+@keyframes mengxin_spin{
+    to{transform:rotate(360deg);}
+}
+/* 帖子进入动画（淡入上移） */
+.mengxin_post{
+    animation:mengxin_fade-up .4s ease both;
+}
+@keyframes mengxin_fade-up{
+    from{opacity:0;transform:translateY(14px);}
+    to{opacity:1;transform:translateY(0);}
+}
+
+/* ---------------- 4. 点赞动画与高亮 ---------------- */
+.mengxin_like-bounce{
+    animation:mengxin_likepop .35s ease;
+}
+@keyframes mengxin_likepop{
+    40%{transform:scale(1.35);}
+    70%{transform:scale(.92);}
+    100%{transform:scale(1);}
+}
+.mengxin_liked{
+    color:var(--mengxin_red);
+}
+
+/* ---------------- 5. 子页顶部栏（列表/详情共用） ---------------- */
+.mengxin_sub-top{
+    position:sticky;
+    top:0;
+    z-index:99;
+    display:flex;
+    align-items:center;
+    height:48px;
+    padding:0 12px;
+    background:#fff;
+    border-bottom:1px solid #f2f2f2;
+}
+.mengxin_sub-back{
+    display:flex;
+    width:34px;
+    height:34px;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    color:#333;
+    font-size:20px;
+    cursor:pointer;
+}
+.mengxin_sub-title{
+    flex:1;
+    text-align:center;
+    font-size:16px;
+    font-weight:600;
+}
+.mengxin_sub-right{
+    min-width:34px;
+    color:var(--mengxin_brand);
+    font-size:13px;
+    text-align:right;
+}
+
+/* ---------------- 6. 分类胶囊栏（列表页） ---------------- */
+.mengxin_cat-bar{
+    position:sticky;
+    top:48px;
+    z-index:98;
+    display:flex;
+    gap:10px;
+    padding:10px 14px;
+    overflow-x:auto;
+    background:#fff;
+}
+.mengxin_cat-pill{
+    flex:0 0 auto;
+    padding:6px 16px;
+    border-radius:16px;
+    background:#f5f5f5;
+    color:#555;
+    font-size:13px;
+    cursor:pointer;
+    transition:background .2s,color .2s;
+}
+.mengxin_cat-pill.mengxin_active{
+    color:#fff;
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
+    font-weight:600;
+}
+
+/* ---------------- 7. AI 摘要卡片（详情页） ---------------- */
+.mengxin_ai-card{
+    margin:12px 14px 0;
+    padding:12px 14px;
+    border:1px solid #ffe0c2;
+    border-radius:12px;
+    background:linear-gradient(135deg,#fffaf3,#fff3e6);
+}
+.mengxin_ai-head{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:#b26206;
+    font-size:13px;
+    font-weight:600;
+}
+.mengxin_ai-head i{
+    padding:1px 6px;
+    border-radius:8px;
+    color:#fff;
+    background:linear-gradient(90deg,#ff7c00,#ff4d4f);
+    font-size:10px;
+    font-style:normal;
+}
+.mengxin_ai-text{
+    margin-top:8px;
+    color:#5a4a3a;
+    font-size:14px;
+    line-height:1.7;
+    min-height:20px;
+    word-break:break-word;
+}
+.mengxin_ai-cursor{
+    display:inline-block;
+    width:2px;
+    height:14px;
+    margin-left:2px;
+    background:#ff8200;
+    vertical-align:-2px;
+    animation:mengxin_blink .8s step-end infinite;
+}
+@keyframes mengxin_blink{
+    50%{opacity:0;}
+}
+.mengxin_ai-btn{
+    margin-top:10px;
+    padding:6px 14px;
+    border-radius:15px;
+    color:#fff;
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
+    font-size:12px;
+    cursor:pointer;
+}
+.mengxin_ai-btn:disabled{
+    opacity:.6;
+}
+
+/* ---------------- 8. 评论区（详情页） ---------------- */
+.mengxin_cmt-title{
+    padding:16px 14px 6px;
+    color:#333;
+    font-size:15px;
+    font-weight:600;
+}
+.mengxin_cmt-item{
+    display:flex;
+    gap:10px;
+    padding:12px 14px;
+    border-bottom:1px solid #f7f7f7;
+    animation:mengxin_fade-up .35s ease both;
+}
+.mengxin_cmt-item img{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    object-fit:cover;
+    flex:0 0 auto;
+}
+.mengxin_cmt-main{
+    flex:1;
+    min-width:0;
+}
+.mengxin_cmt-name{
+    color:#eb7350;
+    font-size:13px;
+}
+.mengxin_cmt-content{
+    margin-top:3px;
+    font-size:15px;
+    line-height:1.55;
+    word-break:break-word;
+}
+.mengxin_cmt-time{
+    margin-top:4px;
+    color:var(--mengxin_muted);
+    font-size:11px;
+}
+.mengxin_cmt-empty{
+    padding:26px 0;
+    color:var(--mengxin_muted);
+    font-size:13px;
+    text-align:center;
+}
+.mengxin_cmt-form{
+    position:fixed;
+    left:50%;
+    bottom:56px;
+    z-index:97;
+    display:flex;
+    gap:10px;
+    width:100%;
+    max-width:var(--mengxin_page-w);
+    padding:8px 14px;
+    background:#fff;
+    border-top:1px solid #f0f0f0;
+    transform:translateX(-50%);
+}
+.mengxin_cmt-input{
+    flex:1;
+    padding:9px 14px;
+    border:0;
+    border-radius:18px;
+    background:#f5f5f5;
+    font-size:14px;
+    outline:none;
+}
+.mengxin_cmt-send{
+    flex:0 0 auto;
+    padding:0 18px;
+    border-radius:18px;
+    color:#fff;
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
+    font-size:14px;
+}
+
+/* ---------------- 9. Canvas 飘心动画画布（详情页） ---------------- */
+.mengxin_heart-canvas{
+    position:fixed;
+    inset:0;
+    z-index:96;
+    pointer-events:none;
+}
+
+/* ---------------- 10. 登录 / 注册页 ---------------- */
+.mengxin_auth-body{
+    background:linear-gradient(160deg,#fff4ea 0%,#ffe9d2 55%,#ffdcb8 100%);
+}
+.mengxin_auth-card{
+    max-width:340px;
+    margin:46px auto 60px;
+    padding:28px 24px 24px;
+    border-radius:18px;
+    background:rgba(255,255,255,.94);
+    box-shadow:0 16px 40px rgba(255,111,30,.16);
+    animation:mengxin_fade-up .45s ease both;
+}
+.mengxin_auth-logo{
+    width:52px;
+    height:52px;
+    margin:0 auto 10px;
+    border-radius:15px;
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
+    color:#fff;
+    font-size:26px;
+    font-weight:700;
+    line-height:52px;
+    text-align:center;
+}
+.mengxin_auth-title{
+    color:#333;
+    font-size:20px;
+    font-weight:700;
+    text-align:center;
+}
+.mengxin_auth-sub{
+    margin:6px 0 18px;
+    color:var(--mengxin_muted);
+    font-size:12px;
+    text-align:center;
+}
+.mengxin_field{
+    margin-bottom:14px;
+}
+.mengxin_field label{
+    display:block;
+    margin-bottom:6px;
+    color:#666;
+    font-size:13px;
+}
+.mengxin_auth-input{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid #eee;
+    border-radius:10px;
+    background:#fafafa;
+    font-size:14px;
+    outline:none;
+    transition:border-color .2s,box-shadow .2s;
+}
+.mengxin_auth-input:focus{
+    border-color:#ff9d3c;
+    box-shadow:0 0 0 3px rgba(255,157,60,.15);
+    background:#fff;
+}
+.mengxin_captcha-row{
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+.mengxin_captcha-canvas{
+    flex:0 0 auto;
+    width:110px;
+    height:40px;
+    border-radius:10px;
+    background:#f2f2f2;
+    cursor:pointer;
+}
+.mengxin_form-err{
+    margin:-4px 0 10px;
+    color:var(--mengxin_red);
+    font-size:12px;
+    min-height:16px;
+}
+.mengxin_form-err.mengxin_shake{
+    animation:mengxin_shake .4s ease;
+}
+@keyframes mengxin_shake{
+    20%{transform:translateX(-5px);}
+    40%{transform:translateX(5px);}
+    60%{transform:translateX(-3px);}
+    80%{transform:translateX(3px);}
+}
+.mengxin_auth-btn{
+    width:100%;
+    padding:11px 0;
+    border-radius:22px;
+    color:#fff;
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:4px;
+    cursor:pointer;
+    transition:transform .2s,box-shadow .2s;
+}
+.mengxin_auth-btn:active{
+    transform:scale(.97);
+}
+.mengxin_auth-alt{
+    margin-top:14px;
+    color:#888;
+    font-size:13px;
+    text-align:center;
+}
+.mengxin_auth-alt a{
+    color:var(--mengxin_brand-deep);
+    font-weight:600;
+}
+
+/* ---------------- 11. 个人中心增强 ---------------- */
+.mengxin_login-tip{
+    margin:20px 14px;
+    padding:26px 20px;
+    border-radius:16px;
+    background:#fff;
+    text-align:center;
+}
+.mengxin_login-tip p{
+    color:#888;
+    font-size:14px;
+    margin-bottom:16px;
+}
+.mengxin_login-tip a{
+    display:inline-block;
+    margin:0 8px;
+    padding:9px 26px;
+    border-radius:20px;
+    font-size:14px;
+}
+.mengxin_tip-login{
+    color:#fff;
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
+}
+.mengxin_tip-reg{
+    color:var(--mengxin_brand-deep);
+    border:1px solid #ffc899;
+    background:#fff;
+}
+.mengxin_exit-btn{
+    display:block;
+    margin:18px 14px 90px;
+    padding:12px 0;
+    border-radius:14px;
+    background:#fff;
+    color:var(--mengxin_red);
+    font-size:15px;
+    text-align:center;
+    cursor:pointer;
+}
+.mengxin_section-head{
+    padding:16px 14px 8px;
+    color:#333;
+    font-size:15px;
+    font-weight:600;
+}
+.mengxin_admin-pill{
+    display:inline-block;
+    margin-left:8px;
+    padding:1px 8px;
+    border-radius:9px;
+    color:#fff;
+    background:linear-gradient(90deg,#7b5bff,#5b8bff);
+    font-size:10px;
+    vertical-align:2px;
+}
+
+/* ---------------- 12. 发现页搜索增强 ---------------- */
+.mengxin_search-bar2{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    margin:10px 14px 4px;
+    padding:7px 8px 7px 14px;
+    border:1.5px solid var(--mengxin_brand);
+    border-radius:20px;
+    background:#fff;
+}
+.mengxin_search-input{
+    flex:1;
+    border:0;
+    outline:none;
+    font-size:14px;
+    background:transparent;
+    color:#333;
+}
+.mengxin_search-go{
+    flex:0 0 auto;
+    padding:5px 16px;
+    border-radius:15px;
+    color:#fff;
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
+    font-size:13px;
+    cursor:pointer;
+}
+.mengxin_hot-carousel{
+    position:relative;
+    height:34px;
+    margin:10px 14px 0;
+    border-radius:17px;
+    background:#fff;
+    overflow:hidden;
+}
+.mengxin_carousel-track{
+    animation:mengxin_scroll-y 12s linear infinite;
+}
+.mengxin_hot-carousel:hover .mengxin_carousel-track{
+    animation-play-state:paused;
+}
+@keyframes mengxin_scroll-y{
+    0%{transform:translateY(0);}
+    100%{transform:translateY(-50%);}
+}
+.mengxin_carousel-item{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    height:34px;
+    padding:0 14px;
+    font-size:13px;
+    color:#333;
+}
+.mengxin_carousel-item b{
+    color:var(--mengxin_red);
+    font-style:italic;
+}
+.mengxin_history-bar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    margin:12px 14px 0;
+}
+.mengxin_history-chip{
+    padding:5px 13px;
+    border-radius:14px;
+    background:#fff;
+    border:1px solid #eee;
+    color:#555;
+    font-size:12px;
+    cursor:pointer;
+}
+.mengxin_history-clear{
+    color:var(--mengxin_muted);
+    font-size:12px;
+    cursor:pointer;
+}
+.mengxin_result-title{
+    padding:14px 14px 4px;
+    color:#666;
+    font-size:13px;
+}
+
+/* ---------------- 13. 消息页动态计数 ---------------- */
+.mengxin_msg-count{
+    display:inline-block;
+    min-width:18px;
+    margin-left:6px;
+    padding:0 5px;
+    border-radius:9px;
+    color:#fff;
+    background:var(--mengxin_red);
+    font-size:10px;
+    line-height:18px;
+    text-align:center;
+}
+
+/* ============================================================
+   14. PC 管理后台（admin.html 专用，宽屏布局）
+   ============================================================ */
+.mengxin_adm-body{
+    max-width:none;
+    background:#f4f6f9;
+    font-size:14px;
+    color:#2b3441;
+}
+.mengxin_adm-layout{
+    display:flex;
+    min-height:100vh;
+}
+/* 左侧菜单 */
+.mengxin_adm-aside{
+    position:fixed;
+    top:0;
+    bottom:0;
+    left:0;
+    z-index:10;
+    display:flex;
+    width:216px;
+    flex-direction:column;
+    background:#20293a;
+    color:#c3cddb;
+}
+.mengxin_adm-logo{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    height:60px;
+    padding:0 20px;
+    color:#fff;
+    font-size:16px;
+    font-weight:700;
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+.mengxin_adm-logo i{
+    display:flex;
+    width:30px;
+    height:30px;
+    align-items:center;
+    justify-content:center;
+    border-radius:9px;
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
+    font-style:normal;
+    font-size:16px;
+}
+.mengxin_adm-menu{
+    flex:1;
+    padding:14px 10px;
+}
+.mengxin_adm-menu-item{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    padding:11px 14px;
+    margin-bottom:4px;
+    border-radius:9px;
+    font-size:14px;
+    cursor:pointer;
+    transition:background .2s,color .2s;
+}
+.mengxin_adm-menu-item:hover{
+    background:rgba(255,255,255,.07);
+    color:#fff;
+}
+.mengxin_adm-menu-item.mengxin_active{
+    color:#fff;
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
+}
+/* 主区域 */
+.mengxin_adm-main{
+    flex:1;
+    margin-left:216px;
+    padding:0 24px 30px;
+}
+.mengxin_adm-topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:60px;
+    margin:0 -24px 18px;
+    padding:0 24px;
+    background:#fff;
+    box-shadow:0 1px 6px rgba(20,30,50,.06);
+}
+.mengxin_adm-topbar h2{
+    font-size:17px;
+    font-weight:600;
+}
+.mengxin_adm-user{
+    display:flex;
+    gap:14px;
+    align-items:center;
+    color:#66707e;
+    font-size:13px;
+}
+.mengxin_adm-user a{
+    color:var(--mengxin_brand-deep);
+    cursor:pointer;
+}
+/* 统计卡片 */
+.mengxin_adm-cards{
+    display:flex;
+    gap:16px;
+}
+.mengxin_adm-stat{
+    flex:1;
+    padding:18px 20px;
+    border-radius:14px;
+    background:#fff;
+    box-shadow:0 6px 18px rgba(30,40,60,.06);
+}
+.mengxin_adm-stat b{
+    display:block;
+    color:#ff6f1e;
+    font-size:28px;
+    line-height:1.2;
+}
+.mengxin_adm-stat span{
+    color:#8a94a3;
+    font-size:13px;
+}
+/* 图表区 */
+.mengxin_adm-charts{
+    display:flex;
+    gap:16px;
+    margin-top:16px;
+}
+.mengxin_adm-chart{
+    flex:1;
+    height:320px;
+    padding:14px;
+    border-radius:14px;
+    background:#fff;
+    box-shadow:0 6px 18px rgba(30,40,60,.06);
+}
+/* 数据面板 */
+.mengxin_adm-panel{
+    margin-top:16px;
+    padding:18px 20px 20px;
+    border-radius:14px;
+    background:#fff;
+    box-shadow:0 6px 18px rgba(30,40,60,.06);
+}
+.mengxin_adm-panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+}
+.mengxin_adm-panel-head h3{
+    font-size:15px;
+    font-weight:600;
+}
+.mengxin_adm-toolbar{
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+.mengxin_adm-toolbar input{
+    width:220px;
+    padding:8px 12px;
+    border:1px solid #e3e8ef;
+    border-radius:8px;
+    outline:none;
+    font-size:13px;
+}
+.mengxin_adm-toolbar input:focus{
+    border-color:#ff9d3c;
+}
+.mengxin_adm-btn{
+    padding:8px 16px;
+    border-radius:8px;
+    color:#fff;
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
+    font-size:13px;
+    cursor:pointer;
+    transition:opacity .2s;
+}
+.mengxin_adm-btn:hover{
+    opacity:.88;
+}
+.mengxin_adm-btn--plain{
+    color:#556;
+    background:#eef1f5;
+}
+.mengxin_adm-btn--danger{
+    background:linear-gradient(135deg,#ff6b6b,#ff4d4f);
+}
+.mengxin_adm-btn--mini{
+    padding:4px 10px;
+    font-size:12px;
+    border-radius:6px;
+}
+/* 表格 */
+.mengxin_adm-table{
+    width:100%;
+    border-collapse:collapse;
+}
+.mengxin_adm-table th{
+    padding:10px 12px;
+    background:#f7f9fc;
+    color:#66707e;
+    font-size:12.5px;
+    font-weight:600;
+    text-align:left;
+}
+.mengxin_adm-table td{
+    padding:11px 12px;
+    border-bottom:1px solid #f1f3f7;
+    font-size:13px;
+    color:#3c4657;
+}
+.mengxin_adm-table tr:hover td{
+    background:#fffaf4;
+}
+.mengxin_adm-table img{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    object-fit:cover;
+}
+.mengxin_adm-ellipsis{
+    display:inline-block;
+    max-width:260px;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+    vertical-align:bottom;
+}
+.mengxin_adm-tag{
+    display:inline-block;
+    padding:2px 9px;
+    border-radius:9px;
+    background:#fff1e4;
+    color:#d06a1f;
+    font-size:12px;
+}
+.mengxin_adm-tag--blue{
+    background:#e8f1ff;
+    color:#3a6fd8;
+}
+.mengxin_adm-tag--gray{
+    background:#f0f2f5;
+    color:#7a8494;
+}
+/* 分页 */
+.mengxin_adm-pager{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    margin-top:14px;
+    color:#66707e;
+    font-size:13px;
+}
+.mengxin_adm-empty{
+    padding:30px 0;
+    color:#98a2b0;
+    text-align:center;
+}
+/* 弹窗表单 */
+.mengxin_adm-mask{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(15,22,34,.45);
+    animation:mengxin_mask-in .2s ease both;
+}
+@keyframes mengxin_mask-in{
+    from{opacity:0;}
+    to{opacity:1;}
+}
+.mengxin_adm-modal{
+    width:460px;
+    max-width:92vw;
+    max-height:84vh;
+    overflow:auto;
+    padding:22px 24px;
+    border-radius:16px;
+    background:#fff;
+    animation:mengxin_modal-in .25s ease both;
+}
+@keyframes mengxin_modal-in{
+    from{opacity:0;transform:translateY(16px);}
+    to{opacity:1;transform:translateY(0);}
+}
+.mengxin_adm-modal h3{
+    margin-bottom:16px;
+    font-size:16px;
+    font-weight:600;
+}
+.mengxin_adm-form-row{
+    margin-bottom:12px;
+}
+.mengxin_adm-form-row label{
+    display:block;
+    margin-bottom:5px;
+    color:#66707e;
+    font-size:12.5px;
+}
+.mengxin_adm-form-row input,
+.mengxin_adm-form-row select,
+.mengxin_adm-form-row textarea{
+    width:100%;
+    padding:8px 12px;
+    border:1px solid #e3e8ef;
+    border-radius:8px;
+    font-size:13px;
+    outline:none;
+    font-family:inherit;
+}
+.mengxin_adm-form-row textarea{
+    min-height:74px;
+    resize:vertical;
+}
+.mengxin_adm-form-row input:focus,
+.mengxin_adm-form-row select:focus,
+.mengxin_adm-form-row textarea:focus{
+    border-color:#ff9d3c;
+}
+.mengxin_adm-modal-foot{
+    display:flex;
+    gap:12px;
+    justify-content:flex-end;
+    margin-top:18px;
+}
+
+/* ---------------- 15. 深色视频页返回键增强 ---------------- */
+.mengxin_page-video-body .mengxin_back{
+    cursor:pointer;
+}
+
+/* ---------------- 16. AI 客服页（多轮对话 + 知识库问答） ---------------- */
+.mengxin_page-kefu{
+    background:#f2f2f2;
+}
+/* 客服名片条：头像 + 在线状态 + 知识库开关 */
+.mengxin_kefu-card{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 14px;
+    background:#fff;
+    border-bottom:1px solid #f0f0f0;
+}
+.mengxin_kefu-ava{
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    border:2px solid #ffd9b3;
+}
+.mengxin_kefu-info{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+}
+.mengxin_kefu-info b{
+    font-size:15px;
+    color:#1a1a1a;
+}
+.mengxin_kefu-info span{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    color:#06ae56;
+    font-size:11.5px;
+}
+.mengxin_kefu-info span i{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#06ae56;
+    animation:mengxin_breath 1.6s ease-in-out infinite;
+}
+@keyframes mengxin_breath{
+    0%,100%{opacity:1;transform:scale(1);}
+    50%{opacity:.45;transform:scale(.8);}
+}
+.mengxin_kb-switch{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+}
+.mengxin_kb-switch input{
+    width:17px;
+    height:17px;
+    accent-color:#ff8200;
+}
+.mengxin_kb-switch em{
+    font-style:normal;
+    color:#666;
+    font-size:12px;
+}
+/* 聊天记录区（上下留出顶栏与输入条空间） */
+.mengxin_chat-list{
+    padding:14px 12px 132px;
+    overflow-y:auto;
+}
+.mengxin_chat-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:14px;
+    align-items:flex-start;
+}
+.mengxin_chat-row.mengxin_me{
+    justify-content:flex-end;
+}
+.mengxin_chat-ava{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    flex:0 0 auto;
+}
+.mengxin_chat-bubble{
+    max-width:74%;
+    padding:9px 12px;
+    border-radius:4px 12px 12px 12px;
+    background:#fff;
+    font-size:14px;
+    line-height:1.55;
+    color:#1a1a1a;
+    word-break:break-word;
+    box-shadow:0 1px 2px rgba(0,0,0,.04);
+    transition:background .2s ease;
+}
+.mengxin_me .mengxin_chat-bubble{
+    border-radius:12px 4px 12px 12px;
+    background:#ffd9b3;
+}
+/* 知识库来源标注 */
+.mengxin_kb-src{
+    margin:-6px 0 14px 42px;
+    color:#bb9977;
+    font-size:11px;
+}
+/* 正在输入：三点跳动动画 */
+.mengxin_typing{
+    display:flex;
+    gap:4px;
+    align-items:center;
+    min-height:32px;
+}
+.mengxin_typing i{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#bbb;
+    animation:mengxin_dot 1.2s ease-in-out infinite;
+}
+.mengxin_typing i:nth-child(2){
+    animation-delay:.15s;
+}
+.mengxin_typing i:nth-child(3){
+    animation-delay:.3s;
+}
+@keyframes mengxin_dot{
+    0%,60%,100%{transform:translateY(0);opacity:.5;}
+    30%{transform:translateY(-4px);opacity:1;}
+}
+/* 底部输入条（与评论条同款，固定在底部导航之上） */
+.mengxin_chat-bar{
+    position:fixed;
+    left:50%;
+    bottom:56px;
+    z-index:97;
+    display:flex;
+    gap:10px;
+    width:100%;
+    max-width:var(--mengxin_page-w);
+    padding:8px 14px;
+    background:#fff;
+    border-top:1px solid #f0f0f0;
+    transform:translateX(-50%);
+}
+.mengxin_chat-bar input{
+    flex:1;
+    padding:9px 14px;
+    border:0;
+    border-radius:18px;
+    background:#f5f5f5;
+    font-size:14px;
+    outline:none;
+}
+.mengxin_chat-send{
+    flex:0 0 auto;
+    padding:0 18px;
+    border-radius:18px;
+    color:#fff;
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
+    font-size:14px;
+    transition:opacity .2s ease;
+}
+.mengxin_chat-send:active{
+    opacity:.75;
+}

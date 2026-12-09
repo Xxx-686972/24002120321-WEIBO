@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!--
+  作者：孟欣
+  学号：24002120321
+  建立时间：2026-12-04
+  使用大模型：GLM-5.3-FlashX
+  功能名称：微博移动端复刻 - 登录页（正则校验 + Canvas图形验证码 + token登录态保持）
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>微博 · 登录</title>
+    <script src="./fonts/iconfont.js"></script>
+    <script src="./js/iconfont-extra.js"></script>
+    <link rel="stylesheet" href="./css/mengxin.css">
+    <link rel="stylesheet" href="./css/mengxin-extra.css">
+</head>
+<body class="mengxin_auth-body">
+
+    <!-- 登录卡片 -->
+    <div class="mengxin_auth-card">
+        <div class="mengxin_auth-logo">W</div>
+        <h1 class="mengxin_auth-title">欢迎来到微博</h1>
+        <p class="mengxin_auth-sub">未见过世界的 五彩缤纷 是遗憾</p>
+
+        <div class="mengxin_field">
+            <label>用户名</label>
+            <input class="mengxin_auth-input" id="mengxin_username" type="text" placeholder="3-20位字母数字下划线" maxlength="20">
+        </div>
+        <div class="mengxin_field">
+            <label>密码</label>
+            <input class="mengxin_auth-input" id="mengxin_password" type="password" placeholder="至少6位" maxlength="32">
+        </div>
+        <div class="mengxin_field">
+            <label>验证码（点击图片刷新）</label>
+            <div class="mengxin_captcha-row">
+                <input class="mengxin_auth-input" id="mengxin_captcha" type="text" placeholder="不区分大小写" maxlength="4">
+                <canvas class="mengxin_captcha-canvas" id="mengxin_capCanvas" width="110" height="40"
+                    onclick="mengxin_drawCaptcha(document.getElementById('mengxin_capCanvas'))"></canvas>
+            </div>
+        </div>
+        <div class="mengxin_form-err" id="mengxin_err"></div>
+
+        <button class="mengxin_auth-btn" type="button" onclick="mengxin_doLogin()">登 录</button>
+        <div class="mengxin_auth-alt">还没有账号？<a href="register.html">立即注册</a>　<a href="index.html">先逛逛</a></div>
+    </div>
+
+    <script src="./js/mengxin-common.js"></script>
+    <script src="./js/mengxin-captcha.js"></script>
+    <script>
+        /**
+         * 主要功能：展示表单错误提示并触发抖动动画
+         */
+        function mengxin_showErr(msg) {
+            var err = document.getElementById('mengxin_err');
+            err.textContent = msg;
+            err.classList.remove('mengxin_shake');
+            void err.offsetWidth;
+            err.classList.add('mengxin_shake');
+        }
+
+        /**
+         * 主要功能：登录提交——正则与验证码本地校验通过后请求登录接口，成功保存token并跳转来源页
+         */
+        async function mengxin_doLogin() {
+            var username = document.getElementById('mengxin_username').value.trim();
+            var password = document.getElementById('mengxin_password').value;
+            var captcha = document.getElementById('mengxin_captcha').value.trim();
+            if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return mengxin_showErr('用户名需为3-20位字母数字下划线');
+            if (password.length < 6) return mengxin_showErr('密码至少6位');
+            if (!mengxin_checkCaptcha(captcha)) {
+                mengxin_drawCaptcha(document.getElementById('mengxin_capCanvas'));
+                document.getElementById('mengxin_captcha').value = '';
+                return mengxin_showErr('验证码不正确，已刷新');
+            }
+            var json = await mengxin_api('/api/user/login', {
+                method: 'POST',
+                body: JSON.stringify({ username: username, password: password })
+            });
+            if (json.code === 0) {
+                mengxin_setAuth(json.data.token, json.data.user);
+                mengxin_toast('登录成功，欢迎回来 ' + json.data.user.nickname);
+                var from = new URLSearchParams(location.search).get('from');
+                setTimeout(function () {
+                    location.href = from || 'index.html';
+                }, 900);
+            } else {
+                mengxin_showErr(json.message);
+            }
+        }
+
+        // 支持密码框回车提交
+        document.getElementById('mengxin_password').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') mengxin_doLogin();
+        });
+
+        // 初始化验证码
+        mengxin_drawCaptcha(document.getElementById('mengxin_capCanvas'));
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1445 @@
+/* ============================================================
+   微博移动端页面复刻 —— 公共样式（5 个页面共用）
+   目录：
+     1. 变量与重置       2. 图标
+     3. 状态栏           4. 底部导航
+     5. 首页（推荐）     6. 视频页
+     7. 发现页           8. 消息页
+     9. 我页
+   ============================================================ */
+
+/* ---------------- 1. 变量与重置 ---------------- */
+:root{
+    --mengxin_brand:#ff8200;          /* 微博橙 */
+    --mengxin_brand-deep:#ff6f1e;
+    --mengxin_red:#ff4d4f;
+    --mengxin_text:#1a1a1a;
+    --mengxin_text-2:#666;
+    --mengxin_muted:#999;
+    --mengxin_line:#eee;
+    --mengxin_bg:#f2f2f2;
+    --mengxin_card:#fff;
+    --mengxin_page-w:430px;
+}
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,"Microsoft YaHei",sans-serif;
+    -webkit-tap-highlight-color:transparent;
+}
+body{
+    max-width:var(--mengxin_page-w);
+    min-height:100vh;
+    margin:0 auto;
+    background:#fff;
+    color:var(--mengxin_text);
+    font-size:15px;
+    line-height:1.5;
+    overflow-x:hidden;
+}
+img{
+    display:block;
+    max-width:100%;
+}
+a{
+    color:inherit;
+    text-decoration:none;
+}
+button{
+    font:inherit;
+    color:inherit;
+    background:none;
+    border:0;
+    cursor:pointer;
+}
+h1,h2,h3,h4{
+    font-size:inherit;
+    font-weight:normal;
+}
+ol,ul{
+    list-style:none;
+}
+
+/* ---------------- 2. 图标（SVG Symbol 引用） ---------------- */
+.mengxin_icon{
+    width:24px;
+    height:24px;
+    flex:0 0 auto;
+    fill:currentColor;
+}
+.mengxin_icon-o{
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.8;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+.mengxin_icon-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    color:#333;
+    cursor:pointer;
+}
+
+/* ---------------- 3. iOS 状态栏（时间 / 信号 / 电量） ---------------- */
+.mengxin_status-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:44px;
+    padding:6px 22px 0 28px;
+    background:transparent;
+    color:#000;
+}
+.mengxin_sb-time{
+    font-size:16px;
+    font-weight:600;
+    letter-spacing:.3px;
+}
+.mengxin_sb-right{
+    width:84px;
+    height:13px;
+    color:currentColor;
+}
+/* 视频页是深色背景，状态栏文字用白色 */
+.mengxin_page-video .mengxin_status-bar{
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    z-index:20;
+    color:#fff;
+}
+
+/* ---------------- 4. 底部导航（深色风格，5 个入口共用） ---------------- */
+.mengxin_bottom-nav{
+    position:fixed;
+    bottom:0;
+    left:50%;
+    z-index:99;
+    display:flex;
+    width:100%;
+    max-width:var(--mengxin_page-w);
+    height:56px;
+    padding-bottom:env(safe-area-inset-bottom);
+    align-items:stretch;
+    background:#fff;
+    border-top:1px solid #f0f0f0;
+    transform:translateX(-50%);
+}
+.mengxin_bottom-nav .mengxin_tab-item{
+    position:relative;
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    color:#262626;
+    font-size:10px;
+}
+.mengxin_bottom-nav .mengxin_tab-item .mengxin_icon{
+    width:24px;
+    height:24px;
+}
+.mengxin_bottom-nav .mengxin_tab-item span{
+    line-height:1;
+}
+.mengxin_bottom-nav .mengxin_tab-item.mengxin_active span{
+    font-weight:600;
+}
+/* 数字角标（消息 25） */
+.mengxin_budge-num{
+    position:absolute;
+    top:5px;
+    left:50%;
+    min-width:17px;
+    margin-left:3px;
+    padding:0 4px;
+    border-radius:9px;
+    color:#fff;
+    background:var(--mengxin_red);
+    font-size:10px;
+    font-weight:600;
+    line-height:17px;
+    text-align:center;
+}
+
+/* ---------------- 5. 首页（推荐） ---------------- */
+.mengxin_page-feed{
+    background:#fff;
+    padding-bottom:64px;
+}
+/* 顶部：超话 | 推荐 关注 | 红包 + 发布 */
+.mengxin_top-nav{
+    position:sticky;
+    top:0;
+    z-index:99;
+    display:flex;
+    align-items:center;
+    padding:0 14px 0 16px;
+    height:48px;
+    background:#fff;
+}
+.mengxin_top-huahua{
+    position:relative;
+    flex:0 0 auto;
+    margin-right:26px;
+    color:#333;
+    font-size:16px;
+    cursor:pointer;
+}
+/* 超话左上角的小红点 */
+.mengxin_top-huahua::before{
+    content:"";
+    position:absolute;
+    top:-4px;
+    left:-7px;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--mengxin_red);
+}
+.mengxin_top-tabs{
+    display:flex;
+    flex:1;
+    align-items:center;
+    justify-content:center;
+    gap:26px;
+}
+.mengxin_top-tabs .mengxin_tab-item{
+    position:relative;
+    padding:12px 0 10px;
+    color:#333;
+    font-size:17px;
+    cursor:pointer;
+}
+.mengxin_top-tabs .mengxin_tab-item.mengxin_active{
+    color:#000;
+    font-weight:bold;
+}
+/* 选中时的小橙条 */
+.mengxin_top-tabs .mengxin_tab-item.mengxin_active::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:4px;
+    width:24px;
+    height:4px;
+    border-radius:2px;
+    background:var(--mengxin_brand);
+    transform:translateX(-50%);
+}
+.mengxin_top-actions{
+    display:flex;
+    flex:0 0 auto;
+    align-items:center;
+    gap:14px;
+    margin-left:10px;
+}
+/* 红包图标（橙红实底） */
+.mengxin_redbag-btn{
+    color:#ff5000;
+}
+.mengxin_redbag-btn .mengxin_icon{
+    width:24px;
+    height:24px;
+}
+/* 橙色圆角方形 + 号发布按钮 */
+.mengxin_plus-btn{
+    display:flex;
+    width:30px;
+    height:30px;
+    align-items:center;
+    justify-content:center;
+    border-radius:9px;
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
+}
+.mengxin_plus-btn .mengxin_icon{
+    width:18px;
+    height:18px;
+    color:#fff;
+    stroke-width:2.4;
+}
+
+/* 帖子流：白底、细分割线 */
+.mengxin_feed{
+    background:#fff;
+}
+.mengxin_post{
+    padding:12px 14px 4px;
+    border-bottom:7px solid #f7f7f7;
+}
+.mengxin_post:last-child{
+    border-bottom:0;
+}
+.mengxin_post-header{
+    display:flex;
+    align-items:center;
+}
+.mengxin_avatar-wrap{
+    position:relative;
+    flex:0 0 auto;
+    margin-right:10px;
+}
+.mengxin_avatar-wrap img.mengxin_avatar{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    object-fit:cover;
+}
+/* 头像下的橙色 V 认证 */
+.mengxin_v-badge{
+    position:absolute;
+    left:50%;
+    bottom:-4px;
+    display:flex;
+    width:14px;
+    height:14px;
+    align-items:center;
+    justify-content:center;
+    border:2px solid #fff;
+    border-radius:50%;
+    color:#fff;
+    background:#ff9500;
+    font-size:9px;
+    font-style:italic;
+    font-weight:bold;
+    transform:translateX(-50%);
+}
+.mengxin_post-user{
+    flex:1;
+    min-width:0;
+}
+.mengxin_post-name{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    color:#eb7350;
+    font-size:15px;
+    font-weight:500;
+}
+.mengxin_post-name .mengxin_crown{
+    font-size:13px;
+}
+.mengxin_post-name .mengxin_mini-tag{
+    display:inline-block;
+    padding:0 3px;
+    border-radius:3px;
+    color:#fff;
+    background:#5bb2f3;
+    font-size:9px;
+    line-height:13px;
+}
+.mengxin_post-meta{
+    margin-top:1px;
+    color:#999;
+    font-size:12px;
+}
+.mengxin_post-arrow{
+    flex:0 0 auto;
+    color:#bbb;
+    font-size:18px;
+    line-height:1;
+}
+.mengxin_post-text{
+    margin-top:6px;
+    font-size:16px;
+    line-height:1.55;
+    word-break:break-word;
+}
+.mengxin_topic{
+    color:#eb7350;
+}
+.mengxin_link-blue{
+    color:#5b7ba6;
+}
+/* 帖子里的竖版视频图 */
+.mengxin_post-video{
+    position:relative;
+    width:66%;
+    margin-top:10px;
+    border-radius:4px;
+    overflow:hidden;
+}
+.mengxin_post-video img{
+    width:100%;
+}
+/* 视频图右上角的水印 */
+.mengxin_video-mark{
+    position:absolute;
+    top:8px;
+    right:8px;
+    display:flex;
+    align-items:center;
+    gap:3px;
+    color:rgba(255,255,255,.85);
+    font-size:10px;
+    text-shadow:0 1px 2px rgba(0,0,0,.4);
+}
+.mengxin_video-mark i{
+    width:12px;
+    height:12px;
+    border-radius:3px;
+    background:#ff5000;
+    color:#fff;
+    font-size:8px;
+    font-style:normal;
+    line-height:12px;
+    text-align:center;
+}
+/* 视频图右下角的 +关注 */
+.mengxin_video-follow{
+    position:absolute;
+    right:8px;
+    bottom:10px;
+    padding:3px 10px;
+    border:1px solid #fff;
+    border-radius:14px;
+    color:#fff;
+    background:rgba(255,120,30,.9);
+    font-size:12px;
+}
+/* 智搜胶囊 */
+.mengxin_zhisou{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    margin-top:10px;
+    padding:4px 10px;
+    border:1px solid #e5e5e5;
+    border-radius:15px;
+    color:#333;
+    font-size:12px;
+}
+.mengxin_zhisou i{
+    padding:0 4px;
+    border-radius:8px;
+    color:#fff;
+    background:linear-gradient(90deg,#ff7c00,#ff4d4f);
+    font-size:10px;
+    font-style:normal;
+    line-height:15px;
+}
+/* 评论输入行 */
+.mengxin_comment-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:12px;
+}
+.mengxin_comment-row img{
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    object-fit:cover;
+}
+.mengxin_comment-input{
+    flex:1;
+    padding:7px 12px;
+    border-radius:17px;
+    background:#f5f5f5;
+    color:#aaa;
+    font-size:14px;
+}
+/* 转发 / 评论 / 赞 操作行 */
+.mengxin_post-actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-around;
+    height:42px;
+    margin-top:2px;
+    color:#333;
+    font-size:14px;
+}
+.mengxin_post-actions .mengxin_action{
+    display:flex;
+    flex:1;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    cursor:pointer;
+}
+.mengxin_post-actions .mengxin_action .mengxin_icon{
+    width:19px;
+    height:19px;
+    color:#333;
+}
+.mengxin_post-actions .mengxin_action span{
+    color:#333;
+}
+
+/* ---------------- 6. 视频页（全屏沉浸式） ---------------- */
+.mengxin_page-video{
+    position:relative;
+    min-height:100vh;
+    max-width:var(--mengxin_page-w);
+    margin:0 auto;
+    background:#000;
+    overflow:hidden;
+}
+.mengxin_video-bg{
+    position:absolute;
+    inset:0;
+}
+.mengxin_video-bg img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+/* 顶部：返回 | 播客 短剧 推荐 | 搜索 加好友 */
+.mengxin_video-top{
+    position:absolute;
+    top:44px;
+    left:0;
+    right:0;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    height:48px;
+    padding:0 16px;
+    color:#fff;
+}
+.mengxin_video-top .mengxin_back{
+    flex:0 0 auto;
+    margin-right:26px;
+}
+.mengxin_video-top .mengxin_back .mengxin_icon{
+    width:22px;
+    height:22px;
+    stroke-width:2.2;
+}
+.mengxin_video-tabs{
+    display:flex;
+    flex:1;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+}
+.mengxin_video-tabs .mengxin_tab-item{
+    position:relative;
+    padding:6px 0 10px;
+    color:rgba(255,255,255,.85);
+    font-size:16px;
+}
+.mengxin_video-tabs .mengxin_tab-item.mengxin_active{
+    color:#fff;
+    font-weight:bold;
+}
+.mengxin_video-tabs .mengxin_tab-item.mengxin_active::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:2px;
+    width:22px;
+    height:3px;
+    border-radius:2px;
+    background:#fff;
+    transform:translateX(-50%);
+}
+.mengxin_video-top-actions{
+    display:flex;
+    flex:0 0 auto;
+    align-items:center;
+    gap:18px;
+    margin-left:12px;
+}
+.mengxin_video-top-actions .mengxin_icon{
+    width:22px;
+    height:22px;
+    stroke-width:2;
+}
+
+/* 右侧操作栏：点赞 / 评论 / 分享 / 收藏 / 更多 */
+.mengxin_video-rail{
+    position:absolute;
+    right:10px;
+    bottom:170px;
+    z-index:10;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:20px;
+    color:#fff;
+    text-align:center;
+    text-shadow:0 1px 4px rgba(0,0,0,.5);
+}
+.mengxin_video-rail .mengxin_rail-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:3px;
+    cursor:pointer;
+}
+.mengxin_video-rail .mengxin_icon{
+    width:30px;
+    height:30px;
+    filter:drop-shadow(0 1px 3px rgba(0,0,0,.5));
+}
+.mengxin_video-rail .mengxin_rail-num{
+    font-size:12px;
+}
+/* 底部作者信息 + 标题 */
+.mengxin_video-bottom{
+    position:absolute;
+    right:0;
+    bottom:74px;
+    left:0;
+    z-index:10;
+    padding:0 14px;
+    color:#fff;
+    text-shadow:0 1px 3px rgba(0,0,0,.5);
+}
+.mengxin_video-author{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:8px;
+}
+.mengxin_video-author img{
+    width:38px;
+    height:38px;
+    border:1px solid #fff;
+    border-radius:50%;
+    object-fit:cover;
+}
+.mengxin_video-author .mengxin_va-name{
+    font-size:15px;
+    font-weight:600;
+}
+.mengxin_video-author .mengxin_va-fans{
+    color:rgba(255,255,255,.8);
+    font-size:11px;
+}
+.mengxin_video-follow-btn{
+    margin-left:6px;
+    padding:4px 13px;
+    border-radius:15px;
+    color:#fff;
+    background:linear-gradient(90deg,#ffa000,#ff5000);
+    font-size:13px;
+    font-weight:600;
+}
+.mengxin_video-title{
+    font-size:15px;
+    font-weight:600;
+    line-height:1.4;
+}
+.mengxin_video-play-count{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    margin-left:4px;
+    color:rgba(255,255,255,.9);
+    font-size:12px;
+    font-weight:normal;
+}
+/* 底部评论输入条 */
+.mengxin_video-comment-bar{
+    position:absolute;
+    right:0;
+    bottom:0;
+    left:0;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    height:60px;
+    padding:0 14px;
+}
+.mengxin_video-comment-input{
+    display:flex;
+    flex:1;
+    align-items:center;
+    padding:9px 14px;
+    border-radius:19px;
+    background:rgba(40,40,40,.55);
+    color:#bbb;
+    font-size:14px;
+}
+.mengxin_video-comment-bar .mengxin_bar-icon{
+    width:22px;
+    height:22px;
+    color:#fff;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));
+}
+
+/* ---------------- 7. 发现页 ---------------- */
+.mengxin_page-search{
+    background:#fff;
+    padding-bottom:64px;
+}
+/* 橙色描边搜索框 */
+.mengxin_search-bar{
+    display:flex;
+    align-items:center;
+    height:42px;
+    margin:8px 12px;
+    padding:0 4px 0 14px;
+    border:1.5px solid var(--mengxin_brand);
+    border-radius:21px;
+    background:#fff;
+}
+.mengxin_search-bar .mengxin_s-text{
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    color:#999;
+    font-size:15px;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.mengxin_search-bar .mengxin_s-text b{
+    color:#333;
+    font-weight:normal;
+}
+.mengxin_search-bar .mengxin_s-camera{
+    flex:0 0 auto;
+    padding:0 12px;
+    border-right:1px solid #eee;
+    color:#666;
+}
+.mengxin_search-bar .mengxin_s-camera .mengxin_icon{
+    width:21px;
+    height:21px;
+}
+.mengxin_search-bar .mengxin_s-btn{
+    flex:0 0 auto;
+    padding:0 14px;
+    color:var(--mengxin_brand);
+    font-size:16px;
+    font-weight:600;
+}
+/* 今日热搜十大提示条 */
+.mengxin_hot-tip{
+    display:flex;
+    align-items:center;
+    margin:0 12px 4px;
+    padding:6px 12px;
+    border-radius:8px;
+    background:#fdf6ec;
+    font-size:13px;
+}
+.mengxin_hot-tip .mengxin_tip-title{
+    color:#c81e1e;
+}
+.mengxin_hot-tip .mengxin_tip-link{
+    margin-left:8px;
+    color:#4a6fa5;
+}
+.mengxin_hot-tip .mengxin_tip-close{
+    margin-left:auto;
+    color:#bbb;
+    font-size:14px;
+}
+/* 微博热搜标题行 */
+.mengxin_hot-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:8px 14px 2px;
+}
+.mengxin_hot-head .mengxin_hot-logo{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    color:#e6162d;
+    font-size:17px;
+    font-weight:bold;
+}
+.mengxin_hot-head .mengxin_hot-logo .mengxin_icon{
+    width:19px;
+    height:19px;
+}
+.mengxin_hot-head .mengxin_hot-report{
+    color:#999;
+    font-size:12px;
+}
+/* 两列热搜榜 */
+.mengxin_hot-board{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    column-gap:6px;
+    padding:0 14px;
+}
+.mengxin_hot-board .mengxin_h-item{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    padding:8px 0;
+    font-size:14px;
+    overflow:hidden;
+}
+.mengxin_hot-board .mengxin_h-text{
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:#333;
+}
+.mengxin_hot-board .mengxin_h-more{
+    color:#333;
+}
+/* 热 / 新 / 爆 小标签 */
+.mengxin_tag{
+    flex:0 0 auto;
+    padding:0 4px;
+    border-radius:3px;
+    color:#fff;
+    font-size:10px;
+    line-height:15px;
+    font-weight:600;
+}
+.mengxin_tag-hot{
+    background:#ff8200;
+}
+.mengxin_tag-new{
+    background:#fe5d68;
+}
+.mengxin_tag-bao{
+    background:#f5222d;
+}
+/* 京东广告横幅 */
+.mengxin_ad-banner{
+    position:relative;
+    margin:8px 12px;
+    padding:16px 16px 14px;
+    border-radius:10px;
+    background:linear-gradient(120deg,#c8102e 0%,#e2233f 55%,#d2102c 100%);
+    color:#fff;
+    overflow:hidden;
+}
+.mengxin_ad-banner .mengxin_ad-tag{
+    position:absolute;
+    top:0;
+    right:0;
+    padding:1px 7px;
+    border-radius:0 10px 0 8px;
+    background:rgba(0,0,0,.25);
+    font-size:10px;
+}
+.mengxin_ad-banner .mengxin_ad-t1{
+    font-size:20px;
+    font-weight:bold;
+    letter-spacing:.5px;
+}
+.mengxin_ad-banner .mengxin_ad-t2{
+    margin-top:4px;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+.mengxin_ad-banner .mengxin_ad-t3{
+    display:inline-block;
+    margin-top:8px;
+    padding:2px 10px;
+    border:1px solid rgba(255,255,255,.85);
+    border-radius:12px;
+    font-size:13px;
+}
+.mengxin_ad-banner .mengxin_ad-dog{
+    position:absolute;
+    right:14px;
+    bottom:12px;
+    display:flex;
+    width:44px;
+    height:44px;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    background:#fff;
+    color:#e2233f;
+    font-size:22px;
+    font-weight:800;
+}
+.mengxin_ad-banner .mengxin_ad-man{
+    position:absolute;
+    right:64px;
+    bottom:0;
+    font-size:52px;
+    line-height:1.1;
+    opacity:.95;
+}
+/* 热点 星品 热转 V发布 指数 标签行 */
+.mengxin_cat-tabs{
+    display:flex;
+    align-items:center;
+    gap:22px;
+    padding:6px 16px 0;
+    border-bottom:1px solid #f2f2f2;
+}
+.mengxin_cat-tabs .mengxin_cat-item{
+    position:relative;
+    padding:8px 0 10px;
+    color:#333;
+    font-size:16px;
+    white-space:nowrap;
+}
+.mengxin_cat-tabs .mengxin_cat-item.mengxin_active{
+    font-weight:bold;
+    color:#000;
+}
+.mengxin_cat-tabs .mengxin_cat-item.mengxin_active::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:0;
+    width:26px;
+    height:3px;
+    border-radius:2px;
+    background:#ff5000;
+    transform:translateX(-50%);
+}
+.mengxin_cat-tabs .mengxin_cat-more{
+    margin-left:auto;
+    color:#666;
+}
+/* 热搜滚动条 */
+.mengxin_trend-strip{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 14px;
+    border-bottom:7px solid #f7f7f7;
+}
+.mengxin_trend-strip .mengxin_t-tag{
+    flex:0 0 auto;
+    padding:0 5px;
+    border-radius:3px;
+    color:#e6162d;
+    border:1px solid #e6162d;
+    font-size:11px;
+    line-height:16px;
+}
+.mengxin_trend-strip .mengxin_t-text{
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    color:#333;
+    font-size:14px;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.mengxin_trend-strip .mengxin_t-top{
+    flex:0 0 auto;
+    color:#999;
+    font-size:12px;
+}
+.mengxin_trend-strip .mengxin_t-arrow{
+    flex:0 0 auto;
+    color:#ccc;
+    font-size:14px;
+}
+/* 发现页的信息流帖子复用首页 .mengxin_post */
+
+/* ---------------- 8. 消息页 ---------------- */
+.mengxin_page-message{
+    background:#fff;
+    padding-bottom:64px;
+}
+.mengxin_msg-top{
+    position:sticky;
+    top:0;
+    z-index:99;
+    display:flex;
+    align-items:center;
+    height:48px;
+    padding:0 16px;
+    background:#fff;
+}
+.mengxin_msg-top .mengxin_find-group{
+    flex:0 0 auto;
+    margin-right:30px;
+    color:#333;
+    font-size:16px;
+}
+.mengxin_msg-tabs{
+    display:flex;
+    flex:1;
+    align-items:center;
+    justify-content:center;
+    gap:24px;
+}
+.mengxin_msg-tabs .mengxin_tab-item{
+    position:relative;
+    padding:13px 0 11px;
+    color:#333;
+    font-size:17px;
+}
+.mengxin_msg-tabs .mengxin_tab-item .mengxin_dot{
+    position:absolute;
+    top:11px;
+    margin-left:3px;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--mengxin_red);
+}
+.mengxin_msg-tabs .mengxin_tab-item.mengxin_active{
+    color:#000;
+    font-weight:bold;
+}
+.mengxin_msg-tabs .mengxin_tab-item.mengxin_active::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:5px;
+    width:26px;
+    height:4px;
+    border-radius:2px;
+    background:var(--mengxin_brand);
+    transform:translateX(-50%);
+}
+/* 消息标题上的 25 角标 */
+.mengxin_msg-tabs .mengxin_tab-badge{
+    position:absolute;
+    top:2px;
+    right:-20px;
+    min-width:17px;
+    padding:0 4px;
+    border-radius:9px;
+    color:#fff;
+    background:var(--mengxin_red);
+    font-size:10px;
+    font-weight:600;
+    line-height:17px;
+    text-align:center;
+}
+.mengxin_msg-top .mengxin_clean-btn{
+    flex:0 0 auto;
+    margin-left:8px;
+    color:#666;
+}
+.mengxin_msg-top .mengxin_clean-btn .mengxin_icon{
+    width:19px;
+    height:19px;
+}
+.mengxin_msg-top .mengxin_set-btn{
+    flex:0 0 auto;
+    margin-left:18px;
+    color:#333;
+}
+.mengxin_msg-top .mengxin_set-btn .mengxin_icon{
+    width:21px;
+    height:21px;
+}
+.mengxin_msg-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 16px;
+}
+.mengxin_msg-item:active{
+    background:#f7f7f7;
+}
+.mengxin_msg-ava{
+    position:relative;
+    flex:0 0 46px;
+    width:46px;
+    height:46px;
+}
+.mengxin_msg-ava>img,
+.mengxin_msg-ava .mengxin_round-icon{
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    object-fit:cover;
+}
+/* 圆形彩色图标底 */
+.mengxin_round-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+}
+.mengxin_round-icon .mengxin_icon{
+    width:22px;
+    height:22px;
+}
+.mengxin_ic-at{
+    background:linear-gradient(180deg,#6ec4f8,#3d9df6);
+}
+.mengxin_ic-comment{
+    background:linear-gradient(180deg,#5fd08a,#2eb55f);
+}
+.mengxin_ic-like{
+    background:linear-gradient(180deg,#ffb03a,#ff8f1f);
+}
+.mengxin_ic-kefu{
+    background:linear-gradient(180deg,#ff9d3c,#ff6f1e);
+}
+.mengxin_ic-doc{
+    border-radius:10px;
+}
+.mengxin_ic-service{
+    background:linear-gradient(180deg,#5aa9f5,#3688e8);
+}
+.mengxin_ic-activity{
+    background:linear-gradient(180deg,#ff8b5c,#ff5f45);
+}
+.mengxin_ic-wallet{
+    background:linear-gradient(180deg,#ff7d68,#f5483b);
+}
+.mengxin_ic-group{
+    background:linear-gradient(180deg,#ffb03a,#ff8f1f);
+}
+.mengxin_ic-system{
+    background:linear-gradient(180deg,#6ec4f8,#3d9df6);
+}
+.mengxin_ic-creator{
+    background:linear-gradient(180deg,#4fd07a,#23b26a);
+}
+.mengxin_msg-main{
+    flex:1;
+    min-width:0;
+}
+.mengxin_msg-main h4{
+    overflow:hidden;
+    color:#1a1a1a;
+    font-size:15px;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.mengxin_msg-main p{
+    margin-top:3px;
+    overflow:hidden;
+    color:#999;
+    font-size:13px;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.mengxin_msg-side{
+    display:flex;
+    flex:0 0 auto;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:6px;
+}
+.mengxin_msg-side .mengxin_time{
+    color:#999;
+    font-size:12px;
+}
+.mengxin_msg-side .mengxin_num{
+    min-width:18px;
+    padding:0 5px;
+    border-radius:9px;
+    color:#fff;
+    background:var(--mengxin_red);
+    font-size:11px;
+    line-height:18px;
+    text-align:center;
+}
+.mengxin_msg-arrow{
+    color:#c8c8c8;
+    font-size:16px;
+}
+
+/* ---------------- 9. 我页 ---------------- */
+.mengxin_page-mine{
+    background:var(--mengxin_bg);
+    padding-bottom:64px;
+}
+.mengxin_mine-top{
+    background:#fff;
+    padding-bottom:2px;
+}
+.mengxin_mine-nav{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:20px;
+    padding:10px 16px 2px;
+    color:#333;
+}
+.mengxin_mine-nav .mengxin_icon{
+    width:21px;
+    height:21px;
+    stroke-width:2;
+}
+.mengxin_profile-row{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:6px 16px 0;
+}
+.mengxin_profile-row img.mengxin_avatar{
+    width:64px;
+    height:64px;
+    flex:0 0 64px;
+    border-radius:50%;
+    object-fit:cover;
+}
+.mengxin_profile-main{
+    flex:1;
+    min-width:0;
+}
+.mengxin_profile-name-row{
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+.mengxin_profile-name-row .mengxin_name{
+    color:#1a1a1a;
+    font-size:19px;
+    font-weight:bold;
+}
+/* 会员皇冠 + 到期时间小牌 */
+.mengxin_vip-crown{
+    display:inline-flex;
+    align-items:center;
+    gap:2px;
+    padding:0 5px;
+    border-radius:4px;
+    background:linear-gradient(90deg,#3a2c1a,#5a4527);
+    color:#ffdf9e;
+    font-size:10px;
+    line-height:16px;
+}
+/* 简介与在线状态 */
+.mengxin_profile-desc{
+    margin-top:5px;
+    color:#999;
+    font-size:13px;
+}
+.mengxin_online-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    margin-top:7px;
+    padding:2px 9px;
+    border-radius:9px;
+    background:#eef7ee;
+    color:#4caf50;
+    font-size:11px;
+}
+.mengxin_online-pill i{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#4caf50;
+}
+/* 续费有大奖 · 绿色横幅 */
+.mengxin_renew-banner{
+    position:relative;
+    display:flex;
+    align-items:center;
+    margin:12px 12px 4px;
+    padding:10px 12px;
+    border-radius:10px;
+    background:linear-gradient(90deg,#e8f8ec,#c9efd2 70%,#bdecca);
+    overflow:hidden;
+}
+.mengxin_renew-banner .mengxin_rb-text{
+    flex:1;
+    min-width:0;
+}
+.mengxin_renew-banner .mengxin_rb-t1{
+    color:#0f5c2e;
+    font-size:16px;
+    font-weight:bold;
+}
+.mengxin_renew-banner .mengxin_rb-t2{
+    margin-top:2px;
+    color:#2e7d4f;
+    font-size:12px;
+}
+.mengxin_renew-banner .mengxin_rb-img{
+    flex:0 0 auto;
+    margin-right:10px;
+    font-size:30px;
+}
+.mengxin_renew-banner .mengxin_rb-btn{
+    position:relative;
+    flex:0 0 auto;
+    padding:6px 13px;
+    border-radius:16px;
+    background:#fff;
+    color:#0f5c2e;
+    font-size:13px;
+    font-weight:600;
+    box-shadow:0 1px 3px rgba(30,90,50,.18);
+}
+.mengxin_renew-banner .mengxin_rb-btn i{
+    position:absolute;
+    top:-6px;
+    right:-4px;
+    min-width:16px;
+    padding:0 4px;
+    border-radius:8px;
+    background:var(--mengxin_red);
+    color:#fff;
+    font-size:10px;
+    font-style:normal;
+    font-weight:600;
+    line-height:16px;
+    text-align:center;
+}
+/* 微博 / 关注 / 粉丝 / 访客 */
+.mengxin_stat-row{
+    display:flex;
+    padding:14px 10px 16px;
+    background:#fff;
+}
+.mengxin_stat-item{
+    flex:1;
+    text-align:center;
+    cursor:pointer;
+}
+.mengxin_stat-item b{
+    display:block;
+    color:#1a1a1a;
+    font-size:18px;
+    font-weight:700;
+}
+.mengxin_stat-item span{
+    display:block;
+    margin-top:3px;
+    color:#666;
+    font-size:12px;
+}
+/* 白色功能卡片（九宫格 / 任务 / 签到 / 钱包 / 超话） */
+.mengxin_mine-card{
+    margin:8px 8px 0;
+    padding:14px 14px;
+    border-radius:12px;
+    background:#fff;
+}
+/* 九宫格功能入口 */
+.mengxin_func-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    row-gap:20px;
+    padding:2px 0;
+}
+.mengxin_func-item{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    color:#333;
+    font-size:12px;
+    cursor:pointer;
+}
+.mengxin_func-item .mengxin_icon{
+    width:25px;
+    height:25px;
+    stroke-width:1.7;
+    color:#222;
+}
+.mengxin_func-item .mengxin_red-dot{
+    position:absolute;
+    top:-3px;
+    left:50%;
+    margin-left:6px;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--mengxin_red);
+}
+/* 卡片头部（标题 + 右侧链接） */
+.mengxin_mc-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+}
+.mengxin_mc-head .mengxin_mc-title{
+    color:#1a1a1a;
+    font-size:16px;
+    font-weight:bold;
+}
+.mengxin_mc-head .mengxin_mc-link{
+    display:flex;
+    align-items:center;
+    gap:2px;
+    color:#999;
+    font-size:13px;
+}
+/* 任务中心 / 每日签到 两栏卡 */
+.mengxin_duo-card{
+    display:flex;
+    align-items:center;
+}
+.mengxin_duo-card .mengxin_cell{
+    flex:1;
+    min-width:0;
+}
+.mengxin_duo-card .mengxin_cell-t{
+    color:#1a1a1a;
+    font-size:15px;
+    font-weight:bold;
+}
+.mengxin_duo-card .mengxin_cell-s{
+    margin-top:3px;
+    color:var(--mengxin_brand);
+    font-size:12px;
+}
+.mengxin_duo-card .mengxin_cell-s.mengxin_gray{
+    color:#999;
+}
+.mengxin_duo-card .mengxin_cell-icon{
+    flex:0 0 auto;
+    font-size:30px;
+}
+.mengxin_duo-card .mengxin_divider{
+    flex:0 0 1px;
+    align-self:stretch;
+    margin:2px 14px;
+    background:#f0f0f0;
+}
+.mengxin_pill-btn{
+    display:inline-block;
+    padding:5px 14px;
+    border-radius:15px;
+    background:linear-gradient(90deg,#ffb03a,#ff8f1f);
+    color:#fff;
+    font-size:13px;
+    font-weight:600;
+}
+/* 金秋答题赛标题前的小图标 */
+.mengxin_cell-head{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    color:#1a1a1a;
+    font-size:15px;
+    font-weight:bold;
+}
+/* 我的钱包 4 列 */
+.mengxin_wallet-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    text-align:center;
+}
+.mengxin_wallet-grid .mengxin_w-item b{
+    display:block;
+    color:#1a1a1a;
+    font-size:16px;
+    font-weight:700;
+}
+.mengxin_wallet-grid .mengxin_w-item b.mengxin_orange{
+    color:var(--mengxin_brand);
+}
+.mengxin_wallet-grid .mengxin_w-item span{
+    display:block;
+    margin-top:4px;
+    color:#999;
+    font-size:12px;
+}
+/* 超话社区小图行 */
+.mengxin_chaohua-row{
+    display:flex;
+    gap:8px;
+    overflow:hidden;
+}
+.mengxin_chaohua-row img{
+    width:60px;
+    height:60px;
+    border-radius:8px;
+    object-fit:cover;
+}

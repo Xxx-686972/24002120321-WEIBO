@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<!--
+  作者：孟欣
+  学号：24002120321
+  建立时间：2026-12-04
+  使用大模型：GLM-5.3-FlashX
+  功能名称：微博移动端复刻 - PC管理后台（鉴权拦截 + ECharts仪表盘 + 用户/微博/评论三实体增删改查搜索分页）
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微博复刻 · 管理后台</title>
+    <!-- ECharts（本地文件，无CDN） -->
+    <script src="./js/echarts.min.js"></script>
+    <link rel="stylesheet" href="./css/mengxin.css">
+    <link rel="stylesheet" href="./css/mengxin-extra.css">
+</head>
+<body class="mengxin_adm-body">
+
+    <div class="mengxin_adm-layout">
+
+        <!-- 左侧菜单 -->
+        <aside class="mengxin_adm-aside">
+            <div class="mengxin_adm-logo"><i>W</i>微博复刻后台</div>
+            <nav class="mengxin_adm-menu">
+                <div class="mengxin_adm-menu-item mengxin_active" data-panel="dashboard" onclick="mengxin_switchPanel('dashboard')">📊 数据仪表盘</div>
+                <div class="mengxin_adm-menu-item" data-panel="user" onclick="mengxin_switchPanel('user')">👤 用户管理</div>
+                <div class="mengxin_adm-menu-item" data-panel="post" onclick="mengxin_switchPanel('post')">📝 微博管理</div>
+                <div class="mengxin_adm-menu-item" data-panel="comment" onclick="mengxin_switchPanel('comment')">💬 评论管理</div>
+            </nav>
+        </aside>
+
+        <!-- 主区域 -->
+        <main class="mengxin_adm-main">
+
+            <!-- 顶栏 -->
+            <div class="mengxin_adm-topbar">
+                <h2 id="mengxin_panelTitle">数据仪表盘</h2>
+                <div class="mengxin_adm-user">
+                    <span id="mengxin_adminName">管理员</span>
+                    <a href="index.html">返回前台</a>
+                    <a onclick="mengxin_logout()">退出登录</a>
+                </div>
+            </div>
+
+            <!-- 仪表盘面板 -->
+            <section id="mengxin_panel-dashboard">
+                <div class="mengxin_adm-cards">
+                    <div class="mengxin_adm-stat"><b id="mengxin_statUser">0</b><span>用户总数</span></div>
+                    <div class="mengxin_adm-stat"><b id="mengxin_statPost">0</b><span>微博总数</span></div>
+                    <div class="mengxin_adm-stat"><b id="mengxin_statComment">0</b><span>评论总数</span></div>
+                    <div class="mengxin_adm-stat"><b id="mengxin_statLike">0</b><span>累计点赞</span></div>
+                </div>
+                <div class="mengxin_adm-charts">
+                    <div class="mengxin_adm-chart" id="mengxin_chartCategory"></div>
+                    <div class="mengxin_adm-chart" id="mengxin_chartTrend"></div>
+                </div>
+            </section>
+
+            <!-- 通用实体面板（三实体同构，由 JS 填充） -->
+            <section id="mengxin_panel-entity" style="display:none">
+                <div class="mengxin_adm-panel">
+                    <div class="mengxin_adm-panel-head">
+                        <h3 id="mengxin_entityTitle">数据列表</h3>
+                        <div class="mengxin_adm-toolbar">
+                            <input type="text" id="mengxin_keyword" placeholder="输入关键词搜索" onkeydown="if(event.key==='Enter')mengxin_search()">
+                            <button class="mengxin_adm-btn mengxin_adm-btn--plain" type="button" onclick="mengxin_search()">搜索</button>
+                            <button class="mengxin_adm-btn" type="button" onclick="mengxin_openAdd()">+ 新增</button>
+                        </div>
+                    </div>
+                    <table class="mengxin_adm-table">
+                        <thead id="mengxin_tableHead"></thead>
+                        <tbody id="mengxin_tableBody"></tbody>
+                    </table>
+                    <div class="mengxin_adm-pager">
+                        <button class="mengxin_adm-btn mengxin_adm-btn--plain mengxin_adm-btn--mini" type="button" onclick="mengxin_turnPage(-1)">上一页</button>
+                        <span id="mengxin_pageInfo">第 1 页</span>
+                        <button class="mengxin_adm-btn mengxin_adm-btn--plain mengxin_adm-btn--mini" type="button" onclick="mengxin_turnPage(1)">下一页</button>
+                        <span id="mengxin_totalInfo"></span>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- 新增/编辑弹窗 -->
+    <div class="mengxin_adm-mask" id="mengxin_mask" style="display:none">
+        <div class="mengxin_adm-modal">
+            <h3 id="mengxin_modalTitle">新增数据</h3>
+            <div id="mengxin_modalForm"></div>
+            <div class="mengxin_adm-modal-foot">
+                <button class="mengxin_adm-btn mengxin_adm-btn--plain" type="button" onclick="mengxin_closeModal()">取消</button>
+                <button class="mengxin_adm-btn" type="button" onclick="mengxin_saveModal()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/mengxin-common.js"></script>
+    <script>
+        var mengxin_current = 'dashboard';        // 当前面板
+        var mengxin_adminId = 0;                  // 当前管理员id（防自删）
+        var mengxin_state = {                     // 三实体分页与搜索状态
+            user: { page: 1, pageSize: 5, keyword: '', total: 0 },
+            post: { page: 1, pageSize: 5, keyword: '', total: 0 },
+            comment: { page: 1, pageSize: 5, keyword: '', total: 0 }
+        };
+        var mengxin_editId = 0;                   // 弹窗正在编辑的id（0=新增）
+        var mengxin_chartsReady = false;          // 图表是否已初始化
+        var mengxin_catChart = null, mengxin_trendChart = null;
+
+        // 三实体表格配置：列定义 / 表单字段 / 后台接口实体名
+        var mengxin_entityConf = {
+            user: {
+                title: '用户管理',
+                columns: ['ID', '头像', '用户名', '昵称', '角色', '注册时间', '操作'],
+                form: [
+                    { key: 'username', label: '用户名', type: 'text' },
+                    { key: 'nickname', label: '昵称', type: 'text' },
+                    { key: 'password', label: '密码（新增时留空默认123456）', type: 'text' },
+                    { key: 'role', label: '角色', type: 'select', options: ['user', 'admin'] }
+                ]
+            },
+            post: {
+                title: '微博管理',
+                columns: ['ID', '作者ID', '正文', '分类', '配图', '视频', '转/评/赞', '发布时间', '操作'],
+                form: [
+                    { key: 'user_id', label: '作者用户ID', type: 'number' },
+                    { key: 'content', label: '正文', type: 'textarea' },
+                    { key: 'category', label: '分类', type: 'select', options: ['热点', '科技', '娱乐', '体育', '财经'] },
+                    { key: 'image', label: '配图地址（可空）', type: 'text' },
+                    { key: 'is_video', label: '是否视频微博', type: 'select', options: ['0', '1'] },
+                    { key: 'reposts', label: '转发数', type: 'number' },
+                    { key: 'comments', label: '评论数', type: 'number' },
+                    { key: 'likes', label: '点赞数', type: 'number' }
+                ]
+            },
+            comment: {
+                title: '评论管理',
+                columns: ['ID', '微博ID', '评论人ID', '内容', '评论时间', '操作'],
+                form: [
+                    { key: 'post_id', label: '微博ID', type: 'number' },
+                    { key: 'user_id', label: '评论人ID', type: 'number' },
+                    { key: 'content', label: '评论内容', type: 'textarea' }
+                ]
+            }
+        };
+
+        /**
+         * 主要功能：后台鉴权守卫——无token或非管理员一律跳回登录页
+         */
+        async function mengxin_guard() {
+            if (!mengxin_getToken()) { location.href = 'login.html?from=/admin.html'; return false; }
+            var json = await mengxin_api('/api/user/me');
+            if (json.code !== 0 || json.data.user.role !== 'admin') {
+                alert('该页面需要管理员账号登录（mengxin / 123456）');
+                mengxin_clearAuth();
+                location.href = 'login.html?from=/admin.html';
+                return false;
+            }
+            mengxin_adminId = json.data.user.id;
+            document.getElementById('mengxin_adminName').textContent = '👤 ' + json.data.user.nickname + '（管理员）';
+            return true;
+        }
+
+        /**
+         * 主要功能：左侧菜单切换面板（仪表盘/三实体列表）
+         */
+        function mengxin_switchPanel(name) {
+            mengxin_current = name;
+            var items = document.querySelectorAll('.mengxin_adm-menu-item');
+            for (var i = 0; i < items.length; i++) {
+                items[i].classList.toggle('mengxin_active', items[i].getAttribute('data-panel') === name);
+            }
+            var isDash = name === 'dashboard';
+            document.getElementById('mengxin_panel-dashboard').style.display = isDash ? '' : 'none';
+            document.getElementById('mengxin_panel-entity').style.display = isDash ? 'none' : '';
+            document.getElementById('mengxin_panelTitle').textContent = isDash ? '数据仪表盘' : mengxin_entityConf[name].title;
+            if (isDash) {
+                mengxin_loadStats();
+            } else {
+                mengxin_state[name].page = 1;
+                mengxin_state[name].keyword = '';
+                document.getElementById('mengxin_keyword').value = '';
+                mengxin_loadList();
+            }
+        }
+
+        /**
+         * 主要功能：加载仪表盘统计数据并渲染 ECharts 柱状图与折线图
+         */
+        async function mengxin_loadStats() {
+            var json = await mengxin_api('/api/admin/stats');
+            if (json.code !== 0) { mengxin_toast(json.message); return; }
+            var d = json.data;
+            document.getElementById('mengxin_statUser').textContent = d.userCount;
+            document.getElementById('mengxin_statPost').textContent = d.postCount;
+            document.getElementById('mengxin_statComment').textContent = d.commentCount;
+            document.getElementById('mengxin_statLike').textContent = d.sumLikes;
+            if (!mengxin_chartsReady) {
+                mengxin_catChart = echarts.init(document.getElementById('mengxin_chartCategory'));
+                mengxin_trendChart = echarts.init(document.getElementById('mengxin_chartTrend'));
+                mengxin_chartsReady = true;
+                window.addEventListener('resize', function () {
+                    mengxin_catChart.resize();
+                    mengxin_trendChart.resize();
+                });
+            }
+            mengxin_catChart.setOption({
+                title: { text: '微博分类分布', left: 'center', textStyle: { fontSize: 14 } },
+                tooltip: { trigger: 'axis' },
+                grid: { left: 40, right: 20, bottom: 30, top: 50 },
+                xAxis: { type: 'category', data: d.categoryCounts.map(function (c) { return c.name; }) },
+                yAxis: { type: 'value', minInterval: 1 },
+                series: [{
+                    type: 'bar',
+                    barWidth: 36,
+                    data: d.categoryCounts.map(function (c) { return c.value; }),
+                    itemStyle: { color: '#ff6f1e', borderRadius: [6, 6, 0, 0] },
+                    label: { show: true, position: 'top' }
+                }]
+            });
+            mengxin_trendChart.setOption({
+                title: { text: '近7天发帖趋势', left: 'center', textStyle: { fontSize: 14 } },
+                tooltip: { trigger: 'axis' },
+                grid: { left: 40, right: 20, bottom: 30, top: 50 },
+                xAxis: { type: 'category', data: d.weekTrend.map(function (t) { return t.day; }) },
+                yAxis: { type: 'value', minInterval: 1 },
+                series: [{
+                    type: 'line',
+                    smooth: true,
+                    data: d.weekTrend.map(function (t) { return t.count; }),
+                    itemStyle: { color: '#ff8200' },
+                    areaStyle: { color: 'rgba(255,130,0,.15)' },
+                    label: { show: true }
+                }]
+            });
+        }
+
+        /**
+         * 主要功能：加载当前实体的分页列表（含关键词搜索）
+         */
+        async function mengxin_loadList() {
+            var name = mengxin_current;
+            var st = mengxin_state[name];
+            var json = await mengxin_api('/api/admin/' + name + '/list?page=' + st.page + '&pageSize=' + st.pageSize +
+                (st.keyword ? '&keyword=' + encodeURIComponent(st.keyword) : ''));
+            if (json.code !== 0) { mengxin_toast(json.message); return; }
+            st.total = json.data.total;
+            document.getElementById('mengxin_entityTitle').textContent = mengxin_entityConf[name].title +
+                '（共 ' + st.total + ' 条）';
+            document.getElementById('mengxin_pageInfo').textContent = '第 ' + st.page + ' 页';
+            document.getElementById('mengxin_totalInfo').textContent = '每页 ' + st.pageSize + ' 条';
+            // 表头
+            document.getElementById('mengxin_tableHead').innerHTML =
+                '<tr>' + mengxin_entityConf[name].columns.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
+            // 行
+            var rows = json.data.list.map(function (r) { return mengxin_buildRow(name, r); }).join('');
+            document.getElementById('mengxin_tableBody').innerHTML =
+                rows || '<tr><td colspan="9" class="mengxin_adm-empty">暂无数据</td></tr>';
+        }
+
+        /**
+         * 主要功能：按实体类型把一行数据拼成表格行HTML
+         */
+        function mengxin_buildRow(name, r) {
+            var ops = '<button class="mengxin_adm-btn mengxin_adm-btn--mini" type="button" onclick="mengxin_openEdit(' + r.id + ')">编辑</button> ' +
+                '<button class="mengxin_adm-btn mengxin_adm-btn--mini mengxin_adm-btn--danger" type="button" onclick="mengxin_del(' + r.id + ')">删除</button>';
+            var time = (r.created_at || '').replace('T', ' ').slice(0, 16);
+            if (name === 'user') {
+                return '<tr><td>' + r.id + '</td>' +
+                    '<td><img src="' + mengxin_escape(r.avatar || '') + '" alt="头像" onerror="this.style.visibility=\'hidden\'"></td>' +
+                    '<td>' + mengxin_escape(r.username) + '</td>' +
+                    '<td>' + mengxin_escape(r.nickname) + '</td>' +
+                    '<td><span class="mengxin_adm-tag' + (r.role === 'admin' ? '' : ' mengxin_adm-tag--blue') + '">' + r.role + '</span></td>' +
+                    '<td>' + time + '</td><td>' + (r.id === mengxin_adminId ? '<span class="mengxin_adm-tag--gray mengxin_adm-tag">当前账号</span>' : ops) + '</td></tr>';
+            }
+            if (name === 'post') {
+                return '<tr><td>' + r.id + '</td>' +
+                    '<td>' + r.user_id + '</td>' +
+                    '<td><span class="mengxin_adm-ellipsis" title="' + mengxin_escape(r.content) + '">' + mengxin_escape(r.content) + '</span></td>' +
+                    '<td><span class="mengxin_adm-tag">' + r.category + '</span></td>' +
+                    '<td>' + (r.image ? '有' : '—') + '</td>' +
+                    '<td>' + (r.is_video ? '是' : '否') + '</td>' +
+                    '<td>' + r.reposts + ' / ' + r.comments + ' / ' + r.likes + '</td>' +
+                    '<td>' + time + '</td><td>' + ops + '</td></tr>';
+            }
+            return '<tr><td>' + r.id + '</td>' +
+                '<td>' + r.post_id + '</td>' +
+                '<td>' + r.user_id + '</td>' +
+                '<td><span class="mengxin_adm-ellipsis" title="' + mengxin_escape(r.content) + '">' + mengxin_escape(r.content) + '</span></td>' +
+                '<td>' + time + '</td><td>' + ops + '</td></tr>';
+        }
+
+        /**
+         * 主要功能：搜索按钮——重置到第1页并按关键词加载
+         */
+        function mengxin_search() {
+            mengxin_state[mengxin_current].keyword = document.getElementById('mengxin_keyword').value.trim();
+            mengxin_state[mengxin_current].page = 1;
+            mengxin_loadList();
+        }
+
+        /**
+         * 主要功能：翻页（上一页/下一页，带边界保护）
+         */
+        function mengxin_turnPage(delta) {
+            var st = mengxin_state[mengxin_current];
+            var maxPage = Math.max(1, Math.ceil(st.total / st.pageSize));
+            var next = st.page + delta;
+            if (next < 1 || next > maxPage) return;
+            st.page = next;
+            mengxin_loadList();
+        }
+
+        /**
+         * 主要功能：打开新增弹窗（按实体生成表单）
+         */
+        function mengxin_openAdd() {
+            mengxin_editId = 0;
+            document.getElementById('mengxin_modalTitle').textContent = '新增' + mengxin_entityConf[mengxin_current].title.replace('管理', '');
+            mengxin_renderForm(null);
+            document.getElementById('mengxin_mask').style.display = 'flex';
+        }
+
+        /**
+         * 主要功能：打开编辑弹窗——先查详情再回填表单
+         */
+        async function mengxin_openEdit(id) {
+            var st = mengxin_state[mengxin_current];
+            var json = await mengxin_api('/api/admin/' + mengxin_current + '/list?page=1&pageSize=50' +
+                (st.keyword ? '&keyword=' + encodeURIComponent(st.keyword) : ''));
+            var row = null;
+            (json.data.list || []).some(function (r) { if (r.id === id) { row = r; return true; } return false; });
+            if (!row) { mengxin_toast('未找到该条数据'); return; }
+            mengxin_editId = id;
+            document.getElementById('mengxin_modalTitle').textContent = '编辑 #' + id;
+            mengxin_renderForm(row);
+            document.getElementById('mengxin_mask').style.display = 'flex';
+        }
+
+        /**
+         * 主要功能：按实体配置渲染弹窗表单并回填数据
+         */
+        function mengxin_renderForm(row) {
+            var conf = mengxin_entityConf[mengxin_current];
+            document.getElementById('mengxin_modalForm').innerHTML = conf.form.map(function (f) {
+                var val = row ? (row[f.key] === null || row[f.key] === undefined ? '' : row[f.key]) : '';
+                if (f.type === 'select') {
+                    return '<div class="mengxin_adm-form-row"><label>' + f.label + '</label><select data-key="' + f.key + '">' +
+                        f.options.map(function (o) {
+                            return '<option value="' + o + '"' + (String(val) === o ? ' selected' : '') + '>' + o + '</option>';
+                        }).join('') + '</select></div>';
+                }
+                if (f.type === 'textarea') {
+                    return '<div class="mengxin_adm-form-row"><label>' + f.label + '</label><textarea data-key="' + f.key + '">' + mengxin_escape(val) + '</textarea></div>';
+                }
+                return '<div class="mengxin_adm-form-row"><label>' + f.label + '</label><input type="' + f.type + '" data-key="' + f.key + '" value="' + mengxin_escape(val) + '"></div>';
+            }).join('');
+        }
+
+        /**
+         * 主要功能：保存弹窗——新增或更新当前实体
+         */
+        async function mengxin_saveModal() {
+            var body = { id: mengxin_editId };
+            document.querySelectorAll('#mengxin_modalForm [data-key]').forEach(function (el) {
+                var v = el.value;
+                if (el.type === 'number' || el.getAttribute('type') === 'number') v = parseInt(v, 10) || 0;
+                body[el.getAttribute('data-key')] = v;
+            });
+            // 用户实体：密码留空则不提交（后端新增时默认123456，更新时忽略该字段）
+            if (mengxin_current === 'user' && body.password === '') delete body.password;
+            var json = mengxin_editId
+                ? await mengxin_api('/api/admin/' + mengxin_current + '/update', { method: 'PUT', body: JSON.stringify(body) })
+                : await mengxin_api('/api/admin/' + mengxin_current + '/add', { method: 'POST', body: JSON.stringify(body) });
+            if (json.code !== 0) { mengxin_toast(json.message); return; }
+            mengxin_closeModal();
+            mengxin_toast(mengxin_editId ? '更新成功' : '新增成功');
+            mengxin_loadList();
+        }
+
+        /**
+         * 主要功能：删除当前行（确认后调用删除接口）
+         */
+        async function mengxin_del(id) {
+            if (!confirm('确定删除 #' + id + ' 这条数据吗？')) return;
+            var json = await mengxin_api('/api/admin/' + mengxin_current + '/delete?id=' + id, { method: 'DELETE' });
+            if (json.code !== 0) { mengxin_toast(json.message); return; }
+            mengxin_toast('删除成功');
+            mengxin_loadList();
+        }
+
+        /**
+         * 主要功能：关闭弹窗
+         */
+        function mengxin_closeModal() {
+            document.getElementById('mengxin_mask').style.display = 'none';
+        }
+
+        /**
+         * 主要功能：退出后台登录
+         */
+        async function mengxin_logout() {
+            await mengxin_api('/api/user/logout', { method: 'POST' });
+            mengxin_clearAuth();
+            location.href = 'login.html?from=/admin.html';
+        }
+
+        // 入口：先鉴权，通过后加载仪表盘
+        (async function () {
+            if (await mengxin_guard()) mengxin_loadStats();
+        })();
+    </script>
+
+</body>
+</html>

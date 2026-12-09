@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!--
+  作者：孟欣
+  学号：24002120321
+  建立时间：2026-12-04
+  使用大模型：GLM-5.3-FlashX
+  功能名称：微博移动端复刻 - 个人中心页（用户信息接口渲染统计、我的微博列表、退出登录、后台管理入口）
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>微博 · 我</title>
+    <script src="./fonts/iconfont.js"></script>
+    <script src="./js/iconfont-extra.js"></script>
+    <link rel="stylesheet" href="./css/mengxin.css">
+    <link rel="stylesheet" href="./css/mengxin-extra.css">
+</head>
+<body class="mengxin_page-mine">
+
+    <!-- 白色头部：资料 + 会员横幅 + 数据（登录后由接口填充） -->
+    <div class="mengxin_mine-top" id="mengxin_mineTop">
+
+        <!-- 右上角：加好友 / 扫一扫 / 设置 -->
+        <div class="mengxin_mine-nav">
+            <span class="mengxin_icon-btn"><svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-addfriend-o"></use></svg></span>
+            <span class="mengxin_icon-btn"><svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-scan-o"></use></svg></span>
+            <span class="mengxin_icon-btn"><svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-shezhi"></use></svg></span>
+        </div>
+
+        <!-- 个人资料行 -->
+        <div class="mengxin_profile-row">
+            <img class="mengxin_avatar" id="mengxin_avatar" src="./images/myavatar.jpg" alt="头像">
+            <div class="mengxin_profile-main">
+                <div class="mengxin_profile-name-row">
+                    <span class="mengxin_name" id="mengxin_nickname">未登录</span>
+                    <span class="mengxin_vip-crown">👑 微博会员</span>
+                    <span class="mengxin_admin-pill" id="mengxin_adminPill" style="display:none">
+                        <a href="admin.html" style="color:#fff">管理员入口</a>
+                    </span>
+                </div>
+                <div class="mengxin_profile-desc" id="mengxin_desc">登录后可查看个人资料</div>
+                <span class="mengxin_online-pill" id="mengxin_onlinePill" style="display:none"><i></i>在线</span>
+            </div>
+        </div>
+
+        <!-- 续费有大奖 · 绿色横幅 -->
+        <div class="mengxin_renew-banner">
+            <div class="mengxin_rb-text">
+                <div class="mengxin_rb-t1">🌱 续费有大奖</div>
+                <div class="mengxin_rb-t2">会员登录获额外成长 &gt;</div>
+            </div>
+            <span class="mengxin_rb-img">🐰🌸</span>
+            <button class="mengxin_rb-btn" type="button">快来抢&gt;<i>1</i></button>
+        </div>
+
+        <!-- 微博 / 关注 / 粉丝 / 访客 -->
+        <div class="mengxin_stat-row">
+            <div class="mengxin_stat-item"><b id="mengxin_statPost">-</b><span>微博</span></div>
+            <div class="mengxin_stat-item"><b id="mengxin_statFollow">-</b><span>关注</span></div>
+            <div class="mengxin_stat-item"><b id="mengxin_statFans">-</b><span>粉丝</span></div>
+            <div class="mengxin_stat-item"><b>0</b><span>访客</span></div>
+        </div>
+    </div>
+
+    <!-- 未登录提示卡（未登录时显示） -->
+    <div class="mengxin_login-tip" id="mengxin_loginTip" style="display:none">
+        <p>登录后可查看微博、关注和粉丝数据</p>
+        <a class="mengxin_tip-login" href="login.html?from=/profile.html">立即登录</a>
+        <a class="mengxin_tip-reg" href="register.html">注册账号</a>
+    </div>
+
+    <!-- 我的微博（登录后显示，接口渲染） -->
+    <div id="mengxin_myPostsWrap" style="display:none">
+        <div class="mengxin_section-head">我的微博</div>
+        <main class="mengxin_feed" id="mengxin_myPosts"></main>
+        <div class="mengxin_load-more" id="mengxin_myPostsTip"></div>
+    </div>
+
+    <!-- 退出登录（登录后显示） -->
+    <div class="mengxin_exit-btn" id="mengxin_exitBtn" style="display:none" onclick="mengxin_doLogout()">退出登录</div>
+
+    <!-- 超话社区 -->
+    <div class="mengxin_mine-card">
+        <div class="mengxin_mc-head">
+            <span class="mengxin_mc-title">超话社区</span>
+            <span class="mengxin_mc-link">立即签到 ›</span>
+        </div>
+        <div class="mengxin_chaohua-row">
+            <img src="./images/avatar1.jpg" alt="超话1">
+            <img src="./images/avatar2.jpg" alt="超话2">
+            <img src="./images/avatar3.jpg" alt="超话3">
+            <img src="./images/avatar4.jpg" alt="超话4">
+            <img src="./images/post1.jpg" alt="超话5">
+            <img src="./images/hotpost.jpg" alt="超话6">
+        </div>
+    </div>
+
+    <script src="./js/mengxin-common.js"></script>
+    <script>mengxin_bottomNav('profile');</script>
+    <script>
+        /**
+         * 主要功能：页面初始化——已登录则拉取用户信息与我的微博，未登录展示引导卡片
+         */
+        async function mengxin_init() {
+            if (!mengxin_getToken()) {
+                document.getElementById('mengxin_loginTip').style.display = 'block';
+                document.getElementById('mengxin_exitBtn').style.display = 'none';
+                document.getElementById('mengxin_desc').textContent = '登录后可查看个人资料';
+                return;
+            }
+            var json = await mengxin_api('/api/user/me');
+            if (json.code !== 0) {
+                // token 失效：清空本地登录态并显示未登录视图
+                mengxin_clearAuth();
+                document.getElementById('mengxin_loginTip').style.display = 'block';
+                return;
+            }
+            mengxin_fillProfile(json.data);
+            mengxin_loadMyPosts();
+        }
+
+        /**
+         * 主要功能：用接口数据填充个人资料与微博/关注/粉丝统计，管理员显示后台入口
+         */
+        function mengxin_fillProfile(data) {
+            document.getElementById('mengxin_avatar').src = data.user.avatar || './images/myavatar.jpg';
+            document.getElementById('mengxin_nickname').textContent = data.user.nickname;
+            document.getElementById('mengxin_desc').textContent = '用户名：' + data.user.username + ' · 欢迎回来～';
+            document.getElementById('mengxin_onlinePill').style.display = 'inline-flex';
+            document.getElementById('mengxin_statPost').textContent = data.stats.postCount;
+            document.getElementById('mengxin_statFollow').textContent = data.stats.followCount;
+            document.getElementById('mengxin_statFans').textContent = data.stats.fansCount;
+            if (data.user.role === 'admin') document.getElementById('mengxin_adminPill').style.display = 'inline-block';
+        }
+
+        /**
+         * 主要功能：加载"我的微博"列表（scope=mine）
+         */
+        async function mengxin_loadMyPosts() {
+            var wrap = document.getElementById('mengxin_myPostsWrap');
+            var tip = document.getElementById('mengxin_myPostsTip');
+            var json = await mengxin_api('/api/post/list?scope=mine&page=1&pageSize=20');
+            if (json.code !== 0) { tip.textContent = json.message; return; }
+            wrap.style.display = 'block';
+            document.getElementById('mengxin_myPosts').innerHTML = json.data.list.map(mengxin_postCard).join('');
+            tip.textContent = json.data.list.length ? '— 共 ' + json.data.total + ' 条微博 —' : '还没有发过微博，去后台发布一条吧';
+        }
+
+        /**
+         * 主要功能：退出登录——调用登出接口清除服务端token并清空本地登录态
+         */
+        async function mengxin_doLogout() {
+            var json = await mengxin_api('/api/user/logout', { method: 'POST' });
+            mengxin_clearAuth();
+            mengxin_toast(json.code === 0 ? '已退出登录' : json.message);
+            setTimeout(function () { location.reload(); }, 700);
+        }
+
+        // 初始化
+        mengxin_init();
+    </script>
+
+</body>
+</html>

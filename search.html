@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<!--
+  作者：孟欣
+  学号：24002120321
+  建立时间：2026-12-04
+  使用大模型：GLM-5.3-FlashX
+  功能名称：微博移动端复刻 - 发现页（热搜榜接口、自动轮播动画、搜索历史localStorage、关键词搜索接口）
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>微博 · 发现</title>
+    <script src="./fonts/iconfont.js"></script>
+    <script src="./js/iconfont-extra.js"></script>
+    <link rel="stylesheet" href="./css/mengxin.css">
+    <link rel="stylesheet" href="./css/mengxin-extra.css">
+</head>
+<body class="mengxin_page-search">
+
+    <!-- 搜索框：真实输入 + 搜索接口 -->
+    <div class="mengxin_search-bar2">
+        <input class="mengxin_search-input" id="mengxin_searchInput" type="text" maxlength="30" placeholder="猜你想搜：崔晋">
+        <span class="mengxin_search-go" onclick="mengxin_doSearch()">搜索</span>
+    </div>
+
+    <!-- 热搜自动轮播（CSS 动画） -->
+    <div class="mengxin_hot-carousel">
+        <div class="mengxin_carousel-track" id="mengxin_carouselTrack">
+            <div class="mengxin_carousel-item"><b>热</b>微博热搜正在加载…</div>
+        </div>
+    </div>
+
+    <!-- 今日热搜十大提示条 -->
+    <div class="mengxin_hot-tip">
+        <span class="mengxin_tip-title">今日热搜十大</span>
+        <span class="mengxin_tip-link">查看详情</span>
+        <span class="mengxin_tip-close">✕</span>
+    </div>
+
+    <!-- 微博热搜标题行 -->
+    <div class="mengxin_hot-head">
+        <span class="mengxin_hot-logo">
+            <svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-resou"></use></svg>微博热搜
+        </span>
+        <span class="mengxin_hot-report">热搜简报 &gt;</span>
+    </div>
+
+    <!-- 两列热搜榜（接口数据） -->
+    <div class="mengxin_hot-board">
+        <div class="mengxin_h-col" id="mengxin_hotCol1"></div>
+        <div class="mengxin_h-col" id="mengxin_hotCol2"></div>
+    </div>
+
+    <!-- 搜索历史（localStorage 持久化） -->
+    <div class="mengxin_history-bar" id="mengxin_historyBar"></div>
+
+    <!-- 京东 11.11 广告横幅 -->
+    <div class="mengxin_ad-banner">
+        <span class="mengxin_ad-tag">广告</span>
+        <div class="mengxin_ad-t1">京东家电家居11.11</div>
+        <div class="mengxin_ad-t2">今晚8点 现货提前开抢</div>
+        <span class="mengxin_ad-t3">组合购买 低至5折</span>
+        <span class="mengxin_ad-man">🧍</span>
+        <span class="mengxin_ad-dog">JOY</span>
+    </div>
+
+    <!-- 分类快捷入口 -->
+    <nav class="mengxin_cat-tabs">
+        <span class="mengxin_cat-item mengxin_active" onclick="location.href='list.html?cat=热点'">热点</span>
+        <span class="mengxin_cat-item" onclick="location.href='list.html?cat=科技'">科技</span>
+        <span class="mengxin_cat-item" onclick="location.href='list.html?cat=娱乐'">娱乐</span>
+        <span class="mengxin_cat-item" onclick="location.href='list.html?cat=体育'">体育</span>
+        <span class="mengxin_cat-item" onclick="location.href='list.html?cat=财经'">财经</span>
+        <span class="mengxin_cat-more">≡</span>
+    </nav>
+
+    <!-- 搜索结果 / 热点信息流 -->
+    <div class="mengxin_result-title" id="mengxin_resultTitle">— 今日热点 —</div>
+    <main class="mengxin_feed" id="mengxin_resultFeed"></main>
+    <div class="mengxin_load-more" id="mengxin_resultTip"></div>
+
+    <script src="./js/mengxin-common.js"></script>
+    <script>mengxin_bottomNav('search');</script>
+    <script>
+        var mengxin_historyKey = 'mengxin_search_history';
+
+        /**
+         * 主要功能：读取本地搜索历史（最多保留8条）
+         */
+        function mengxin_getHistory() {
+            try { return JSON.parse(localStorage.getItem(mengxin_historyKey) || '[]'); }
+            catch (e) { return []; }
+        }
+
+        /**
+         * 主要功能：渲染搜索历史胶囊（点击回搜，可一键清空）
+         */
+        function mengxin_renderHistory() {
+            var list = mengxin_getHistory();
+            var bar = document.getElementById('mengxin_historyBar');
+            if (!list.length) { bar.innerHTML = ''; return; }
+            bar.innerHTML = '<span style="color:#999;font-size:12px">搜索历史：</span>' +
+                list.map(function (w) {
+                    return '<span class="mengxin_history-chip" onclick="mengxin_searchWord(\'' + mengxin_escape(w).replace(/'/g, "\\'") + '\')">' + mengxin_escape(w) + '</span>';
+                }).join('') +
+                '<span class="mengxin_history-clear" onclick="mengxin_clearHistory()">清空</span>';
+        }
+
+        /**
+         * 主要功能：保存关键词到搜索历史（去重、最新的在前）
+         */
+        function mengxin_saveHistory(word) {
+            var list = mengxin_getHistory().filter(function (w) { return w !== word; });
+            list.unshift(word);
+            localStorage.setItem(mengxin_historyKey, JSON.stringify(list.slice(0, 8)));
+            mengxin_renderHistory();
+        }
+
+        /**
+         * 主要功能：清空搜索历史
+         */
+        function mengxin_clearHistory() {
+            localStorage.removeItem(mengxin_historyKey);
+            mengxin_renderHistory();
+            mengxin_toast('搜索历史已清空');
+        }
+
+        /**
+         * 主要功能：执行搜索——保存历史、请求关键词搜索接口、渲染结果区
+         */
+        async function mengxin_searchWord(word) {
+            word = String(word || '').trim();
+            if (!word) { mengxin_toast('请输入搜索内容'); return; }
+            document.getElementById('mengxin_searchInput').value = word;
+            mengxin_saveHistory(word);
+            var feed = document.getElementById('mengxin_resultFeed');
+            var tip = document.getElementById('mengxin_resultTip');
+            var title = document.getElementById('mengxin_resultTitle');
+            title.textContent = '“' + word + '” 的搜索结果';
+            feed.innerHTML = '<div class="mengxin_load-more"><i class="mengxin_spin"></i>正在搜索…</div>';
+            tip.textContent = '';
+            var json = await mengxin_api('/api/post/list?keyword=' + encodeURIComponent(word) + '&pageSize=50');
+            if (json.code !== 0) {
+                feed.innerHTML = '<div class="mengxin_cmt-empty">' + mengxin_escape(json.message) + '</div>';
+                return;
+            }
+            feed.innerHTML = json.data.list.map(mengxin_postCard).join('');
+            tip.textContent = json.data.list.length ? '— 共找到 ' + json.data.total + ' 条结果 —' : '没有找到相关微博，换个关键词试试';
+        }
+
+        /**
+         * 主要功能：搜索按钮/回车入口
+         */
+        function mengxin_doSearch() {
+            mengxin_searchWord(document.getElementById('mengxin_searchInput').value);
+        }
+
+        /**
+         * 主要功能：加载热搜榜接口——渲染两列榜单（带热/新/爆标签）与自动轮播
+         */
+        async function mengxin_loadHot() {
+            var json = await mengxin_api('/api/post/hot');
+            if (json.code !== 0) return;
+            var list = json.data.list;
+
+            /**
+             * 主要功能：按名次生成热搜标签（第1爆、2-3热、4-5新）
+             */
+            function tagOf(i) {
+                if (i === 0) return '<span class="mengxin_tag mengxin_tag-bao">爆</span>';
+                if (i <= 2) return '<span class="mengxin_tag mengxin_tag-hot">热</span>';
+                if (i <= 4) return '<span class="mengxin_tag mengxin_tag-new">新</span>';
+                return '';
+            }
+            var col1 = list.slice(0, 5), col2 = list.slice(5, 10);
+            /**
+             * 主要功能：渲染单条热搜项（点击直接搜索该词）
+             */
+            function itemHtml(p, i) {
+                var text = p.content.replace(/#/g, '').slice(0, 14);
+                return '<div class="mengxin_h-item" onclick="mengxin_searchWord(\'' + mengxin_escape(text).replace(/'/g, "\\'") + '\')">' +
+                    '<span class="mengxin_h-text">' + mengxin_escape(text) + '…</span>' + tagOf(i) + '</div>';
+            }
+            document.getElementById('mengxin_hotCol1').innerHTML = col1.map(itemHtml).join('');
+            document.getElementById('mengxin_hotCol2').innerHTML = col2.map(function (p, i) { return itemHtml(p, i + 5); }).join('') +
+                '<div class="mengxin_h-item"><span class="mengxin_h-text mengxin_h-more">更多热搜 &gt;</span></div>';
+
+            // 轮播：热搜内容复制一份实现无缝循环滚动
+            var track = document.getElementById('mengxin_carouselTrack');
+            var items = list.slice(0, 6).map(function (p) {
+                return '<div class="mengxin_carousel-item" onclick="mengxin_searchWord(\'' + mengxin_escape(p.content.replace(/#/g, '').slice(0, 14)).replace(/'/g, "\\'") + '\')"><b>热</b>' + mengxin_escape(p.content.replace(/#/g, '').slice(0, 22)) + '</div>';
+            }).join('');
+            track.innerHTML = items + items;
+        }
+
+        /**
+         * 主要功能：默认加载"热点"分类微博作为信息流
+         */
+        async function mengxin_loadDefaultFeed() {
+            var json = await mengxin_api('/api/post/list?category=' + encodeURIComponent('热点') + '&pageSize=10');
+            if (json.code !== 0) return;
+            document.getElementById('mengxin_resultFeed').innerHTML = json.data.list.map(mengxin_postCard).join('');
+            document.getElementById('mengxin_resultTip').textContent = '— 更多内容去分类浏览看看 —';
+        }
+
+        // 回车触发搜索
+        document.getElementById('mengxin_searchInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') mengxin_doSearch();
+        });
+
+        // 初始化
+        mengxin_renderHistory();
+        mengxin_loadHot();
+        mengxin_loadDefaultFeed();
+    </script>
+
+</body>
+</html>

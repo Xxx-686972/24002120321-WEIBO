@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!--
+  作者：孟欣
+  学号：24002120321
+  建立时间：2026-12-09
+  使用大模型：GLM-5.3-FlashX
+  功能名称：微博移动端复刻 - AI客服页（LLM多轮对话 + 知识库RAG问答 + 正在输入动效 + 本地聊天记录）
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>微博 · 客服小助手</title>
+    <script src="./fonts/iconfont.js"></script>
+    <script src="./js/iconfont-extra.js"></script>
+    <link rel="stylesheet" href="./css/mengxin.css">
+    <link rel="stylesheet" href="./css/mengxin-extra.css">
+</head>
+<body class="mengxin_page-kefu">
+
+    <!-- 子页顶部栏：返回 + 客服昵称在线状态 -->
+    <header class="mengxin_sub-top">
+        <span class="mengxin_sub-back" onclick="location.href='message.html'">‹</span>
+        <span class="mengxin_sub-title mengxin_kefu-title" id="mengxin_kefuTitle" title="双击清空聊天记录">客服小助手</span>
+        <span class="mengxin_sub-right">&nbsp;</span>
+    </header>
+
+    <!-- 客服名片条：头像 + 在线状态 + 知识库开关 -->
+    <div class="mengxin_kefu-card">
+        <img class="mengxin_kefu-ava" src="./images/avatar3.jpg" alt="客服头像">
+        <div class="mengxin_kefu-info">
+            <b>微博客服小助手围围</b>
+            <span><i></i>在线 · AI 智能回复</span>
+        </div>
+        <label class="mengxin_kb-switch">
+            <input type="checkbox" id="mengxin_kbToggle" checked>
+            <em>知识库问答</em>
+        </label>
+    </div>
+
+    <!-- 聊天记录区 -->
+    <main class="mengxin_chat-list" id="mengxin_chatList"></main>
+
+    <!-- 底部输入条 -->
+    <div class="mengxin_chat-bar">
+        <input id="mengxin_chatInput" type="text" maxlength="200" placeholder="请描述你遇到的问题…" autocomplete="off">
+        <button class="mengxin_chat-send" id="mengxin_chatSend" type="button" onclick="mengxin_sendMsg()">发送</button>
+    </div>
+
+    <script src="./js/mengxin-common.js"></script>
+    <script>mengxin_bottomNav('message');</script>
+    <script>
+        var mengxin_list = document.getElementById('mengxin_chatList');
+        var mengxin_input = document.getElementById('mengxin_chatInput');
+        var mengxin_welcome = '你好，我是微博客服小助手围围 🐻\n会员价格、社区规则、热搜机制等问题我可以查知识库回答～';
+
+        /**
+         * 主要功能：读取本地聊天记录（首次进入给欢迎语）
+         */
+        var mengxin_log = JSON.parse(localStorage.getItem('mengxin_kefu_history') || 'null') ||
+            [{ role: 'assistant', content: mengxin_welcome }];
+
+        /**
+         * 主要功能：知识库问答开关状态记忆（localStorage）
+         */
+        var mengxin_kbToggle = document.getElementById('mengxin_kbToggle');
+        mengxin_kbToggle.checked = localStorage.getItem('mengxin_kefu_kb') !== '0';
+        mengxin_kbToggle.addEventListener('change', function () {
+            localStorage.setItem('mengxin_kefu_kb', mengxin_kbToggle.checked ? '1' : '0');
+        });
+
+        /**
+         * 主要功能：渲染聊天记录（助手消息若带知识库来源则在气泡下方标注）
+         */
+        function mengxin_render() {
+            mengxin_list.innerHTML = mengxin_log.map(function (m) {
+                var srcTag = (m.role === 'assistant' && m.sources && m.sources.length)
+                    ? '<div class="mengxin_kb-src">📚 知识库：《' + mengxin_escape(m.sources.join('》《')) + '》</div>' : '';
+                return '<div class="mengxin_chat-row ' + (m.role === 'user' ? 'mengxin_me' : 'mengxin_ta') + '">' +
+                    (m.role === 'user' ? '' : '<img class="mengxin_chat-ava" src="./images/avatar3.jpg" alt="客服头像">') +
+                    '<div class="mengxin_chat-bubble">' + mengxin_escape(m.content).replace(/\n/g, '<br>') + '</div>' + srcTag +
+                    '</div>';
+            }).join('');
+            mengxin_list.scrollTop = mengxin_list.scrollHeight;
+        }
+
+        /**
+         * 主要功能：保存聊天记录到 localStorage（最多保留60条）
+         */
+        function mengxin_saveLog() {
+            localStorage.setItem('mengxin_kefu_history', JSON.stringify(mengxin_log.slice(-60)));
+        }
+
+        /**
+         * 主要功能：显示/隐藏"对方正在输入…"占位气泡（三点跳动动画）
+         */
+        function mengxin_typing(on) {
+            var old = document.getElementById('mengxin_typingRow');
+            if (old) old.remove();
+            if (on) {
+                var div = document.createElement('div');
+                div.className = 'mengxin_chat-row mengxin_ta';
+                div.id = 'mengxin_typingRow';
+                div.innerHTML = '<img class="mengxin_chat-ava" src="./images/avatar3.jpg" alt="客服头像">' +
+                    '<div class="mengxin_chat-bubble mengxin_typing"><i></i><i></i><i></i></div>';
+                mengxin_list.appendChild(div);
+                mengxin_list.scrollTop = mengxin_list.scrollHeight;
+            }
+        }
+
+        /**
+         * 主要功能：发送消息——追加用户气泡，调用客服接口，用大模型回复收尾；未登录引导登录
+         */
+        async function mengxin_sendMsg() {
+            var text = mengxin_input.value.trim();
+            if (!text) return;
+            if (!mengxin_getToken()) {
+                mengxin_toast('咨询客服前请先登录');
+                setTimeout(function () { location.href = 'login.html?from=/kefu.html'; }, 900);
+                return;
+            }
+            mengxin_input.value = '';
+            mengxin_log.push({ role: 'user', content: text });
+            mengxin_render(); mengxin_saveLog();
+            mengxin_typing(true);
+            var json = null;
+            try {
+                json = await mengxin_api('/api/kefu/chat', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        messages: mengxin_log.map(function (m) { return { role: m.role, content: m.content }; }),
+                        useKB: mengxin_kbToggle.checked
+                    })
+                });
+            } catch (e) {
+                json = { code: 1, message: '网络异常，请确认后端服务已启动' };
+            }
+            mengxin_typing(false);
+            if (json.code === 0) {
+                mengxin_log.push({ role: 'assistant', content: json.data.reply, sources: json.data.sources || [] });
+            } else {
+                if (json.code === 401) { mengxin_clearAuth(); mengxin_toast('登录已过期，请重新登录'); }
+                mengxin_log.push({ role: 'assistant', content: (json.message || '客服暂时开小差了，请稍后再试～') });
+            }
+            mengxin_render(); mengxin_saveLog();
+        }
+        document.getElementById('mengxin_chatSend').addEventListener('click', mengxin_sendMsg);
+        mengxin_input.addEventListener('keydown', function (e) { if (e.key === 'Enter') mengxin_sendMsg(); });
+
+        /**
+         * 主要功能：双击顶栏标题清空聊天记录
+         */
+        document.getElementById('mengxin_kefuTitle').addEventListener('dblclick', function () {
+            localStorage.removeItem('mengxin_kefu_history');
+            mengxin_log = [{ role: 'assistant', content: '聊天记录已清空，请问有什么可以帮你？' }];
+            mengxin_render();
+            mengxin_toast('聊天记录已清空');
+        });
+
+        // 初始化
+        mengxin_render();
+    </script>
+
+</body>
+</html>
