@@ -14,6 +14,7 @@
     <!-- iconfont 图标库（本地 Symbol 引用方式） -->
     <script src="./fonts/iconfont.js"></script>
     <script src="./js/iconfont-extra.js"></script>
+    <script src="./js/mengxin-seed-data.js"></script>
     <link rel="stylesheet" href="./css/mengxin.css">
     <link rel="stylesheet" href="./css/mengxin-extra.css">
 </head>
@@ -85,20 +86,24 @@
             tip.innerHTML = '<i class="mengxin_spin"></i>正在加载…';
             var url = '/api/post/list?page=' + (mengxin_page + 1) + '&pageSize=5';
             if (mengxin_scope === 'follow') url += '&scope=follow';
-            var json = await mengxin_api(url);
-            if (json.code === 0) {
-                mengxin_page++;
-                var feed = document.getElementById('mengxin_feed');
-                feed.insertAdjacentHTML('beforeend', json.data.list.map(mengxin_postCard).join(''));
-                if (json.data.list.length < json.data.pageSize) {
-                    mengxin_finished = true;
-                    tip.textContent = feed.children.length ? '— 没有更多了 —' : '暂无内容，快去发布第一条微博吧';
+            try {
+                var json = await mengxin_api(url);
+                if (json.code === 0) {
+                    mengxin_page++;
+                    var feed = document.getElementById('mengxin_feed');
+                    feed.insertAdjacentHTML('beforeend', json.data.list.map(mengxin_postCard).join(''));
+                    if (json.data.list.length < json.data.pageSize) {
+                        mengxin_finished = true;
+                        tip.textContent = feed.children.length ? '— 没有更多了 —' : '暂无内容，快去发布第一条微博吧';
+                    } else {
+                        tip.textContent = '上滑加载更多';
+                    }
                 } else {
-                    tip.textContent = '上滑加载更多';
+                    if (json.code === 401) { mengxin_clearAuth(); }
+                    tip.textContent = json.message;
                 }
-            } else {
-                if (json.code === 401) { mengxin_clearAuth(); }
-                tip.textContent = json.message;
+            } catch (e) {
+                mengxin_seedFallback(tip);
             }
             mengxin_loading = false;
         }

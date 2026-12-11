@@ -13,6 +13,7 @@
     <title>微博 · 正文</title>
     <script src="./fonts/iconfont.js"></script>
     <script src="./js/iconfont-extra.js"></script>
+    <script src="./js/mengxin-seed-data.js"></script>
     <link rel="stylesheet" href="./css/mengxin.css">
     <link rel="stylesheet" href="./css/mengxin-extra.css">
 </head>
@@ -68,10 +69,25 @@
                     '<div class="mengxin_cmt-empty">参数错误，请从首页进入</div>';
                 return;
             }
-            var json = await mengxin_api('/api/post/detail?id=' + mengxin_postId);
+            var json;
+            try {
+                json = await mengxin_api('/api/post/detail?id=' + mengxin_postId);
+            } catch (e) {
+                json = { code: -1, message: '服务连接失败' };
+            }
             if (json.code !== 0) {
-                document.getElementById('mengxin_detailBox').innerHTML =
-                    '<div class="mengxin_cmt-empty">' + mengxin_escape(json.message) + '</div>';
+                // 静态托管降级：无后端时从演示数据中查找该微博渲染
+                var seedPost = (typeof mengxin_SEED !== 'undefined')
+                    ? mengxin_SEED.data.list.filter(function (x) { return x.id === mengxin_postId; })[0] : null;
+                if (!seedPost) {
+                    document.getElementById('mengxin_detailBox').innerHTML =
+                        '<div class="mengxin_cmt-empty">' + mengxin_escape(json.message) + '</div>';
+                    return;
+                }
+                mengxin_post = seedPost;
+                document.title = '微博 · ' + mengxin_post.nickname + '的微博';
+                mengxin_renderDetail();
+                document.getElementById('mengxin_cmtTotal').textContent = mengxin_post.comments || 0;
                 return;
             }
             mengxin_post = json.data;

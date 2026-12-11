@@ -47,6 +47,25 @@ async function mengxin_api(path, options) {
 }
 
 /**
+ * 主要功能：静态托管降级——接口不可用（GitHub Pages 演示）时使用内置种子数据渲染列表
+ * 依赖页面全局变量：mengxin_page / mengxin_finished / mengxin_postCard / #mengxin_feed / #mengxin_loadTip
+ */
+function mengxin_seedFallback(tip) {
+  if (typeof mengxin_SEED === 'undefined') { tip.textContent = '服务连接失败，请确认后端已启动'; return; }
+  window.mengxin_page++;
+  var feed = document.getElementById('mengxin_feed');
+  var start = (window.mengxin_page - 1) * 5;
+  var list = mengxin_SEED.data.list.slice(start, start + 5);
+  feed.insertAdjacentHTML('beforeend', list.map(mengxin_postCard).join(''));
+  if (start + 5 >= mengxin_SEED.data.total) {
+    window.mengxin_finished = true;
+    tip.textContent = '— 静态演示数据（完整功能请本地运行后端）—';
+  } else {
+    tip.textContent = '静态演示数据 · 上滑加载更多';
+  }
+}
+
+/**
  * 主要功能：页面顶部统一提示气泡（2秒后自动消失）
  */
 function mengxin_toast(msg) {
@@ -105,7 +124,7 @@ function mengxin_postCard(p) {
     '<article class="mengxin_post" data-id="' + p.id + '" onclick="location.href=\'detail.html?id=' + p.id + '\'">' +
       '<div class="mengxin_post-header">' +
         '<div class="mengxin_avatar-wrap">' +
-          '<img class="mengxin_avatar" src="' + mengxin_escape(p.avatar || '/images/myavatar.jpg') + '" alt="头像">' +
+          '<img class="mengxin_avatar" src="' + mengxin_escape(p.avatar || './images/myavatar.jpg') + '" alt="头像">' +
           '<span class="mengxin_v-badge">V</span>' +
         '</div>' +
         '<div class="mengxin_post-user">' +
@@ -117,7 +136,7 @@ function mengxin_postCard(p) {
       '<div class="mengxin_post-text">' + mengxin_topicHtml(p.content) + '</div>' +
       imgHtml +
       '<div class="mengxin_comment-row">' +
-        '<img src="/images/myavatar.jpg" alt="我的头像">' +
+        '<img src="./images/myavatar.jpg" alt="我的头像">' +
         '<div class="mengxin_comment-input">发条评论说说你的看法吧</div>' +
       '</div>' +
       '<div class="mengxin_post-actions">' +

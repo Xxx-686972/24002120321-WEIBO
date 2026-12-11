@@ -13,6 +13,7 @@
     <title>微博 · 分类浏览</title>
     <script src="./fonts/iconfont.js"></script>
     <script src="./js/iconfont-extra.js"></script>
+    <script src="./js/mengxin-seed-data.js"></script>
     <link rel="stylesheet" href="./css/mengxin.css">
     <link rel="stylesheet" href="./css/mengxin-extra.css">
 </head>
@@ -92,8 +93,7 @@
                     tip.textContent = json.message;
                 }
             } catch (e) {
-                tip.innerHTML = '服务连接失败，请确认后端已启动（点击重试）';
-                tip.onclick = function () { tip.onclick = null; mengxin_loadPage(); };
+                mengxin_seedFallback(tip);
             }
             mengxin_loading = false;
         }
