@@ -36,6 +36,8 @@
     <script>mengxin_bottomNav('');</script>
     <script>
         var mengxin_cats = ['全部', '热点', '科技', '娱乐', '体育', '财经'];
+        // 每个分类的独立主题色：选中胶囊时以该颜色高亮
+        var mengxin_catColors = { '全部': '#ff8200', '热点': '#f43142', '科技': '#3478f6', '娱乐': '#a341ff', '体育': '#0aa868', '财经': '#d9a40e' };
         var mengxin_cat = '全部';
         var mengxin_page = 0;
         var mengxin_loading = false;
@@ -50,6 +52,7 @@
             var bar = document.getElementById('mengxin_catBar');
             bar.innerHTML = mengxin_cats.map(function (c) {
                 return '<span class="mengxin_cat-pill' + (c === mengxin_cat ? ' mengxin_active' : '') +
+                    '" style="--mengxin_cat-c:' + mengxin_catColors[c] +
                     '" onclick="mengxin_pickCat(\'' + c + '\')">' + c + '</span>';
             }).join('');
         }
