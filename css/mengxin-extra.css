@@ -159,9 +159,9 @@
 }
 .mengxin_cat-pill.mengxin_active{
     color:#fff;
-    background:var(--mengxin_cat-c,linear-gradient(135deg,#ffa000,#ff6f1e));
+    background:linear-gradient(135deg,#ffa000,#ff6f1e);
     font-weight:600;
-    box-shadow:0 2px 6px rgba(0,0,0,.18);
+    box-shadow:0 2px 6px rgba(255,130,0,.35);
     transform:scale(1.05);
 }
 
