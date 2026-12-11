@@ -2,7 +2,7 @@
  * 作者：孟欣  学号：24002120321  建立时间：2026-12-04
  * 主要功能：后端服务入口 —— Express 启动（端口8321），托管前端静态资源并挂载全部 API 路由
  */
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
