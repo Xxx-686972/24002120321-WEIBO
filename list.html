@@ -77,19 +77,24 @@
             tip.innerHTML = '<i class="mengxin_spin"></i>正在加载…';
             var url = '/api/post/list?page=' + (mengxin_page + 1) + '&pageSize=5';
             if (mengxin_cat !== '全部') url += '&category=' + encodeURIComponent(mengxin_cat);
-            var json = await mengxin_api(url);
-            if (json.code === 0) {
-                mengxin_page++;
-                var feed = document.getElementById('mengxin_feed');
-                feed.insertAdjacentHTML('beforeend', json.data.list.map(mengxin_postCard).join(''));
-                if (json.data.list.length < json.data.pageSize) {
-                    mengxin_finished = true;
-                    tip.textContent = feed.children.length ? '— 共 ' + json.data.total + ' 条，没有更多了 —' : '该分类下暂无微博';
+            try {
+                var json = await mengxin_api(url);
+                if (json.code === 0) {
+                    mengxin_page++;
+                    var feed = document.getElementById('mengxin_feed');
+                    feed.insertAdjacentHTML('beforeend', json.data.list.map(mengxin_postCard).join(''));
+                    if (json.data.list.length < json.data.pageSize) {
+                        mengxin_finished = true;
+                        tip.textContent = feed.children.length ? '— 共 ' + json.data.total + ' 条，没有更多了 —' : '该分类下暂无微博';
+                    } else {
+                        tip.textContent = '上滑加载更多（共 ' + json.data.total + ' 条）';
+                    }
                 } else {
-                    tip.textContent = '上滑加载更多（共 ' + json.data.total + ' 条）';
+                    tip.textContent = json.message;
                 }
-            } else {
-                tip.textContent = json.message;
+            } catch (e) {
+                tip.innerHTML = '服务连接失败，请确认后端已启动（点击重试）';
+                tip.onclick = function () { tip.onclick = null; mengxin_loadPage(); };
             }
             mengxin_loading = false;
         }
