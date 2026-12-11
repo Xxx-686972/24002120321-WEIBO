@@ -35,6 +35,7 @@
                 <div class="mengxin_profile-name-row">
                     <span class="mengxin_name" id="mengxin_nickname">未登录</span>
                     <span class="mengxin_vip-crown">👑 微博会员</span>
+                    <span class="mengxin_vip-expire">5天过期</span>
                     <span class="mengxin_admin-pill" id="mengxin_adminPill" style="display:none">
                         <a href="admin.html" style="color:#fff">管理员入口</a>
                     </span>
@@ -60,6 +61,45 @@
             <div class="mengxin_stat-item"><b id="mengxin_statFollow">-</b><span>关注</span></div>
             <div class="mengxin_stat-item"><b id="mengxin_statFans">-</b><span>粉丝</span></div>
             <div class="mengxin_stat-item"><b>0</b><span>访客</span></div>
+        </div>
+    </div>
+
+    <!-- 八宫格功能区（还原真微博"我"页） -->
+    <div class="mengxin_grid9">
+        <span class="mengxin_g9-item"><i>📷</i>我的相册</span>
+        <span class="mengxin_g9-item"><i>⭐</i>赞/收藏</span>
+        <span class="mengxin_g9-item"><i>🕐</i>浏览记录</span>
+        <span class="mengxin_g9-item"><i>📝</i>草稿箱</span>
+        <span class="mengxin_g9-item"><i>💰</i>我的钱包</span>
+        <span class="mengxin_g9-item"><i>🛍️</i>微博购订单</span>
+        <span class="mengxin_g9-item"><i>💡</i>创作中心</span>
+        <span class="mengxin_g9-item"><i>👕</i>个性皮肤</span>
+    </div>
+
+    <!-- 任务中心 + 每日签到（还原真微博运营模块） -->
+    <div class="mengxin_task-card">
+        <div class="mengxin_task-row1">
+            <div class="mengxin_task-info">
+                <div class="mengxin_task-title">任务中心</div>
+                <div class="mengxin_task-sub">今日待领<b>650</b>积分</div>
+            </div>
+            <span class="mengxin_task-emoji">🎒</span>
+            <button class="mengxin_task-btn" type="button" onclick="mengxin_toast('签到成功，积分+10')">签到</button>
+        </div>
+        <div class="mengxin_task-row2">
+            <span class="mengxin_task-daily">每日签到 点击领10积分</span>
+            <span class="mengxin_task-qa">🎮 微博请回答<br><small>问心之所想</small></span>
+        </div>
+    </div>
+
+    <!-- 我的钱包（还原真微博钱包卡） -->
+    <div class="mengxin_wallet-card">
+        <div class="mengxin_wc-head"><b>我的钱包</b><span>查看详情 ›</span></div>
+        <div class="mengxin_wc-row">
+            <div class="mengxin_wc-item"><b>2.5万</b><span>可借额度</span></div>
+            <div class="mengxin_wc-item"><b>租·手机</b><span>一元起租</span></div>
+            <div class="mengxin_wc-item"><b>✨5888✨</b><span>应急额度</span></div>
+            <div class="mengxin_wc-item"><b>钱包</b><span>金融资产</span></div>
         </div>
     </div>
 
