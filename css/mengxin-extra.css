@@ -94,7 +94,10 @@
     100%{transform:scale(1);}
 }
 .mengxin_liked{
-    color:var(--mengxin_red);
+    color:var(--mengxin_brand,#ff8200);
+}
+.mengxin_act-on{
+    color:var(--mengxin_brand,#ff8200);
 }
 
 /* ---------------- 5. 子页顶部栏（列表/详情共用） ---------------- */

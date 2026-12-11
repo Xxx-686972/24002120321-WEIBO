@@ -121,10 +121,10 @@ function mengxin_postCard(p) {
         '<div class="mengxin_comment-input">发条评论说说你的看法吧</div>' +
       '</div>' +
       '<div class="mengxin_post-actions">' +
-        '<span class="mengxin_action">' +
+        '<span class="mengxin_action" onclick="event.stopPropagation();mengxin_actIcon(this)">' +
           '<svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-zhuanfa1"></use></svg><span>' + p.reposts + '</span>' +
         '</span>' +
-        '<span class="mengxin_action">' +
+        '<span class="mengxin_action" onclick="event.stopPropagation();mengxin_actIcon(this)">' +
           '<svg class="mengxin_icon mengxin_icon-o" aria-hidden="true"><use xlink:href="#icon-pinglun"></use></svg><span>' + p.comments + '</span>' +
         '</span>' +
         '<span class="mengxin_action mengxin_like-btn" onclick="event.stopPropagation();mengxin_like(this,' + p.id + ')">' +
@@ -132,6 +132,16 @@ function mengxin_postCard(p) {
         '</span>' +
       '</div>' +
     '</article>';
+}
+
+/**
+ * 主要功能：转发/评论图标点击变橙高亮（再次点击取消），带弹跳动画
+ */
+function mengxin_actIcon(el) {
+  el.classList.remove('mengxin_like-bounce');
+  void el.offsetWidth;
+  el.classList.add('mengxin_like-bounce');
+  el.classList.toggle('mengxin_act-on');
 }
 
 /**
