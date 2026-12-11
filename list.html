@@ -42,11 +42,9 @@
         var mengxin_finished = false;
 
         /**
-         * 主要功能：渲染分类胶囊并绑定点击筛选事件，支持从 URL ?cat= 参数进入指定分类
+         * 主要功能：渲染分类胶囊并绑定点击筛选事件
          */
         function mengxin_renderCats() {
-            var urlCat = new URLSearchParams(location.search).get('cat');
-            if (urlCat && mengxin_cats.indexOf(urlCat) > -1) mengxin_cat = urlCat;
             var bar = document.getElementById('mengxin_catBar');
             bar.innerHTML = mengxin_cats.map(function (c) {
                 return '<span class="mengxin_cat-pill' + (c === mengxin_cat ? ' mengxin_active' : '') +
@@ -55,7 +53,7 @@
         }
 
         /**
-         * 主要功能：切换分类后重置分页并重新加载列表
+         * 主要功能：切换分类后重置分页并重新加载列表，同步更新地址栏 cat 参数
          */
         function mengxin_pickCat(cat) {
             if (cat === mengxin_cat) return;
@@ -63,6 +61,7 @@
             mengxin_page = 0;
             mengxin_finished = false;
             document.getElementById('mengxin_feed').innerHTML = '';
+            history.replaceState(null, '', cat === '全部' ? 'list.html' : 'list.html?cat=' + encodeURIComponent(cat));
             mengxin_renderCats();
             mengxin_loadPage();
         }
@@ -108,7 +107,9 @@
             }
         });
 
-        // 初始化
+        // 初始化：仅首次进入时从 URL ?cat= 参数读取初始分类
+        var mengxin_urlCat = new URLSearchParams(location.search).get('cat');
+        if (mengxin_urlCat && mengxin_cats.indexOf(mengxin_urlCat) > -1) mengxin_cat = mengxin_urlCat;
         mengxin_renderCats();
         mengxin_loadPage();
     </script>
